@@ -1,0 +1,38 @@
+[
+  {
+    "id":          "prod-001",
+    "nama_produk": "Festival Stand Up Comedy Tour — VVIP",
+    "kategori":    "VVIP",
+    "harga":       1500000,
+    "stok_awal":   50,
+    "max_qty":     10,
+    "min_qty":     1
+  },
+  {
+    "id":          "prod-002",
+    "nama_produk": "Festival Stand Up Comedy Tour — VIP",
+    "kategori":    "VIP",
+    "harga":       750000,
+    "stok_awal":   150,
+    "max_qty":     10,
+    "min_qty":     1
+  },
+  {
+    "id":          "prod-003",
+    "nama_produk": "Festival Stand Up Comedy Tour — Reguler",
+    "kategori":    "Reguler",
+    "harga":       250000,
+    "stok_awal":   500,
+    "max_qty":     10,
+    "min_qty":     1
+  },
+  {
+    "id":          "prod-004",
+    "nama_produk": "Festival Stand Up Comedy Tour — Early Bird",
+    "kategori":    "Early Bird",
+    "harga":       150000,
+    "stok_awal":   200,
+    "max_qty":     10,
+    "min_qty":     1
+  }
+]

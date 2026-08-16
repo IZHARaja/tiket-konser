@@ -1,0 +1,58 @@
+[
+  {
+    "id": "TC-NEG-01",
+    "description": "Password salah",
+    "email": "user@festival.com",
+    "password": "password_salah",
+    "expected_error": "Email atau password salah"
+  },
+  {
+    "id": "TC-NEG-02",
+    "description": "Email tidak terdaftar",
+    "email": "tidakterdaftar@email.com",
+    "password": "password123",
+    "expected_error": "Email atau password salah"
+  },
+  {
+    "id": "TC-NEG-03",
+    "description": "Password kosong",
+    "email": "user@festival.com",
+    "password": "",
+    "expected_error": "Password wajib diisi"
+  },
+  {
+    "id": "TC-NEG-04",
+    "description": "Email kosong",
+    "email": "",
+    "password": "password123",
+    "expected_error": "Email wajib diisi"
+  },
+  {
+    "id": "TC-NEG-05",
+    "description": "Format email tidak valid — tanpa @",
+    "email": "bukanemail",
+    "password": "password123",
+    "expected_error": "Format email tidak valid"
+  },
+  {
+    "id": "TC-NEG-06",
+    "description": "Format email tidak valid — tanpa domain",
+    "email": "user@",
+    "password": "password123",
+    "expected_error": "Format email tidak valid"
+  },
+  {
+    "id": "TC-NEG-07",
+    "description": "Email dan password keduanya kosong",
+    "email": "",
+    "password": "",
+    "expected_error": "Email wajib diisi"
+  },
+  {
+    "id": "TC-NEG-08",
+    "description": "Password dengan spasi saja",
+    "email": "user@festival.com",
+    "password": "   ",
+    "expected_error": "Email atau password salah"
+  }
+]

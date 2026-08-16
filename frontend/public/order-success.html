@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pesanan Berhasil — Festival Stand Up Comedy Tour</title>
+  <link rel="stylesheet" href="assets/css/retro-ticket.css">
+</head>
+<body>
+<div id="order-success-page" class="success-page">
+  <div class="success-ticket">
+
+    <!-- Header -->
+    <div class="success-header">
+      <h2>✓ PESANAN BERHASIL!</h2>
+      <p>TIKET ANDA TELAH DIKONFIRMASI</p>
+    </div>
+
+    <!-- Stub divider -->
+    <div style="display:flex;align-items:center;padding:0;">
+      <div style="width:18px;height:18px;background:var(--c-bg);border:2px solid var(--c-border);border-radius:50%;margin-left:-9px;flex-shrink:0;"></div>
+      <div style="flex:1;border-top:2px dashed var(--c-faded);opacity:.6;"></div>
+      <div style="width:18px;height:18px;background:var(--c-bg);border:2px solid var(--c-border);border-radius:50%;margin-right:-9px;flex-shrink:0;"></div>
+    </div>
+
+    <!-- Detail Pesanan -->
+    <div class="success-body" id="order-detail-container">
+      <div id="order-details">
+        <!-- Diisi oleh JS di bawah -->
+      </div>
+      <div class="success-actions" id="success-actions">
+        <a href="products.html" id="btn-back-home" class="btn btn-secondary">← BELI TIKET LAGI</a>
+        <button id="btn-print" class="btn btn-outline" onclick="window.print()">CETAK BUKTI</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/api.js"></script>
+<script>
+  Auth.requireAuth();
+
+  (async () => {
+    const params  = new URLSearchParams(window.location.search);
+    const orderIds= (params.get('ids') || '').split(',').filter(Boolean);
+    const el      = document.getElementById('order-details');
+
+    if (!orderIds.length) {
+      el.innerHTML = '<p class="text-muted">Tidak ada data pesanan.</p>';
+      return;
+    }
+
+    let html = '';
+    for (const id of orderIds) {
+      try {
+        const res = await Api.getOrder(id);
+        if (!res.success) continue;
+        const o = res.data;
+        html += `
+          <div style="margin-bottom:20px;">
+            <div class="success-row"><span class="lbl">NO. PESANAN</span><span class="val" id="order-id">${o.id}</span></div>
+            <div class="success-row"><span class="lbl">STATUS</span><span class="val" id="order-status" style="color:var(--c-ok);">${o.status}</span></div>
+            <div class="success-row"><span class="lbl">TIKET</span><span class="val">${o.nama_produk}</span></div>
+            <div class="success-row"><span class="lbl">KATEGORI</span><span class="val">${o.kategori}</span></div>
+            <div class="success-row"><span class="lbl">JUMLAH</span><span class="val">${o.jumlah} tiket</span></div>
+            <div class="success-row"><span class="lbl">TOTAL</span><span class="val text-brick">${formatRupiah(o.total_harga)}</span></div>
+            <div class="success-row"><span class="lbl">NAMA</span><span class="val">${o.nama_pembeli}</span></div>
+            <div class="success-row"><span class="lbl">TELEPON</span><span class="val">${o.telepon}</span></div>
+            <div class="success-row"><span class="lbl">EMAIL</span><span class="val">${o.email}</span></div>
+            <div class="success-row"><span class="lbl">TANGGAL</span><span class="val">${new Date(o.created_at).toLocaleString('id-ID')}</span></div>
+          </div>
+          ${orderIds.indexOf(id) < orderIds.length - 1 ? '<hr style="border:1px dashed var(--c-border);margin:16px 0;">' : ''}
+        `;
+      } catch { /* abaikan error fetch individual */ }
+    }
+
+    el.innerHTML = html || '<p class="text-muted">Gagal memuat detail pesanan.</p>';
+  })();
+</script>
+</body>
+</html>

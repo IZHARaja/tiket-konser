@@ -1,0 +1,413 @@
+{
+  "info": {
+    "_postman_id": "fsct-api-collection-v1",
+    "name": "Tiket Konser API — Festival Stand Up Comedy Tour",
+    "description": "Koleksi pengujian otomatis untuk seluruh endpoint RESTful API sistem pemesanan tiket konser. Meliputi Auth, Products CRUD, Orders Checkout, dan State Machine.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url",   "value": "{{base_url}}" },
+    { "key": "token",      "value": "" },
+    { "key": "product_id", "value": "prod-001" },
+    { "key": "order_id",   "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01. Auth",
+      "item": [
+        {
+          "name": "[AUTH-01] Login Berhasil",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                "pm.test('success = true', () => pm.expect(pm.response.json().success).to.be.true);",
+                "pm.test('Token tersedia', () => {",
+                "  const token = pm.response.json().data.token;",
+                "  pm.expect(token).to.be.a('string').and.not.empty;",
+                "  pm.environment.set('token', token);",
+                "});"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"user@festival.com\",\"password\":\"password123\"}"
+            },
+            "url": "{{base_url}}/api/auth/login"
+          }
+        },
+        {
+          "name": "[AUTH-02] Login Gagal — Password Salah",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 401', () => pm.response.to.have.status(401));",
+                "pm.test('success = false', () => pm.expect(pm.response.json().success).to.be.false);"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"user@festival.com\",\"password\":\"salah\"}" },
+            "url": "{{base_url}}/api/auth/login"
+          }
+        },
+        {
+          "name": "[AUTH-03] Verifikasi Token Valid",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                "pm.test('Token valid', () => pm.expect(pm.response.json().success).to.be.true);"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{base_url}}/api/auth/verify"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Products",
+      "item": [
+        {
+          "name": "[PROD-01] GET Semua Produk",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                "pm.test('Data adalah array', () => pm.expect(pm.response.json().data).to.be.an('array'));",
+                "pm.test('Terdapat 4 tiket seed', () => pm.expect(pm.response.json().data.length).to.be.at.least(4));",
+                "pm.environment.set('product_id', pm.response.json().data[2].id);"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/products"
+          }
+        },
+        {
+          "name": "[PROD-02] GET Produk by ID — Berhasil",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                "pm.test('ID sesuai', () => pm.expect(pm.response.json().data.id).to.equal(pm.environment.get('product_id')));"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/products/{{product_id}}"
+          }
+        },
+        {
+          "name": "[PROD-03] GET Produk by ID — Tidak Ditemukan",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                "pm.test('success = false', () => pm.expect(pm.response.json().success).to.be.false);"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/products/tidak-ada-id"
+          }
+        },
+        {
+          "name": "[PROD-04] POST Buat Produk Baru — Berhasil",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                "pm.test('Produk dibuat', () => {",
+                "  const d = pm.response.json().data;",
+                "  pm.expect(d.id).to.be.a('string');",
+                "  pm.expect(d.nama_produk).to.equal('Tiket Test API');",
+                "  pm.environment.set('new_product_id', d.id);",
+                "});"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nama_produk\":\"Tiket Test API\",\"kategori\":\"VIP\",\"deskripsi\":\"Dibuat via API\",\"harga\":500000,\"stok\":100}"
+            },
+            "url": "{{base_url}}/api/products"
+          }
+        },
+        {
+          "name": "[PROD-05] POST Produk — Validasi Harga Nol",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                "pm.test('Ada pesan error harga', () => pm.expect(JSON.stringify(pm.response.json().errors)).to.include('harga'));"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"nama_produk\":\"X\",\"kategori\":\"VIP\",\"deskripsi\":\"X\",\"harga\":0,\"stok\":10}" },
+            "url": "{{base_url}}/api/products"
+          }
+        },
+        {
+          "name": "[PROD-06] POST Produk — Validasi Stok Negatif",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                "pm.test('Ada pesan error stok', () => pm.expect(JSON.stringify(pm.response.json().errors)).to.include('stok'));"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"nama_produk\":\"X\",\"kategori\":\"VIP\",\"deskripsi\":\"X\",\"harga\":100000,\"stok\":-1}" },
+            "url": "{{base_url}}/api/products"
+          }
+        },
+        {
+          "name": "[PROD-07] PUT Update Stok Produk",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                "pm.test('Stok diperbarui', () => pm.expect(pm.response.json().data.stok).to.equal(999));"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"stok\":999}" },
+            "url": "{{base_url}}/api/products/{{product_id}}"
+          }
+        },
+        {
+          "name": "[PROD-08] DELETE Hapus Produk",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                "pm.test('Produk terhapus', () => pm.expect(pm.response.json().success).to.be.true);"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/api/products/{{new_product_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Orders & State Machine",
+      "item": [
+        {
+          "name": "[ORDER-01] POST Checkout — Berhasil (DRAFT)",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                "pm.test('Status pesanan = DRAFT', () => pm.expect(pm.response.json().data.status).to.equal('DRAFT'));",
+                "pm.test('Total harga benar', () => {",
+                "  const d = pm.response.json().data;",
+                "  pm.expect(d.total_harga).to.equal(d.harga_satuan * d.jumlah);",
+                "});",
+                "pm.environment.set('order_id', pm.response.json().data.id);"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"product_id\":\"prod-003\",\"jumlah\":2,\"nama_pembeli\":\"Budi Test\",\"telepon\":\"081234567890\",\"email\":\"budi@test.com\"}"
+            },
+            "url": "{{base_url}}/api/orders"
+          }
+        },
+        {
+          "name": "[ORDER-02] POST Checkout — Jumlah Melebihi Batas (>10)",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                "pm.test('Pesan error jumlah maksimal', () =>",
+                "  pm.expect(JSON.stringify(pm.response.json().errors)).to.include('10'));"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"product_id\":\"prod-003\",\"jumlah\":11,\"nama_pembeli\":\"Test\",\"telepon\":\"08123\",\"email\":\"t@t.com\"}" },
+            "url": "{{base_url}}/api/orders"
+          }
+        },
+        {
+          "name": "[ORDER-03] POST Checkout — Email Tidak Valid",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                "pm.test('Pesan error email', () =>",
+                "  pm.expect(JSON.stringify(pm.response.json().errors)).to.include('email'));"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"product_id\":\"prod-003\",\"jumlah\":1,\"nama_pembeli\":\"Test\",\"telepon\":\"08123\",\"email\":\"bukan-email\"}" },
+            "url": "{{base_url}}/api/orders"
+          }
+        },
+        {
+          "name": "[ORDER-04] GET Detail Pesanan",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                "pm.test('ID pesanan sesuai', () =>",
+                "  pm.expect(pm.response.json().data.id).to.equal(pm.environment.get('order_id')));"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/orders/{{order_id}}"
+          }
+        },
+        {
+          "name": "[SM-01] PUT Status: DRAFT → CONFIRMED",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                "pm.test('Status = CONFIRMED', () => pm.expect(pm.response.json().data.status).to.equal('CONFIRMED'));"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"status\":\"CONFIRMED\"}" },
+            "url": "{{base_url}}/api/orders/{{order_id}}/status"
+          }
+        },
+        {
+          "name": "[SM-02] PUT Status: CONFIRMED → COMPLETED",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                "pm.test('Status = COMPLETED', () => pm.expect(pm.response.json().data.status).to.equal('COMPLETED'));"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"status\":\"COMPLETED\"}" },
+            "url": "{{base_url}}/api/orders/{{order_id}}/status"
+          }
+        },
+        {
+          "name": "[SM-03] PUT Status: COMPLETED → * (Harus Ditolak — Terminal State)",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                "pm.test('Transisi tidak valid', () => pm.expect(pm.response.json().success).to.be.false);"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"status\":\"CONFIRMED\"}" },
+            "url": "{{base_url}}/api/orders/{{order_id}}/status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Health Check",
+      "item": [
+        {
+          "name": "[HEALTH] API Health Check",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                "pm.test('API berjalan', () => pm.expect(pm.response.json().success).to.be.true);"
+              ],
+              "type": "text/javascript"
+            }
+          }],
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/health"
+          }
+        }
+      ]
+    }
+  ]
+}

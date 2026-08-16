@@ -1,0 +1,8 @@
+{
+  "name": "tiket-konser-frontend",
+  "version": "1.0.0",
+  "description": "Frontend — Sistem Pemesanan Tiket Konser Festival Stand Up Comedy",
+  "scripts": {
+    "serve": "npx http-server ./public -p 3000 --cors -o"
+  }
+}

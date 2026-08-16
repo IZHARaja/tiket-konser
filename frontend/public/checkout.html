@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout — Festival Stand Up Comedy Tour</title>
+  <link rel="stylesheet" href="assets/css/retro-ticket.css">
+  <style>
+    /* ── Checkout page additions ───────────────────────────────── */
+    .checkout-section-title {
+      font-family: var(--f-display); font-size: 1rem; letter-spacing: .08em;
+      color: var(--c-navy); border-bottom: 2px solid var(--c-gold);
+      padding-bottom: 6px; margin-bottom: 18px;
+    }
+    .checkout-section { margin-bottom: 20px; }
+
+    /* Textarea inherits .form-control styles */
+    textarea.form-control { resize: vertical; min-height: 80px; line-height: 1.5; }
+
+    /* Payment options */
+    .payment-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    .payment-option {
+      display: flex; align-items: center; gap: 14px;
+      padding: 11px 16px; border: 2px solid var(--c-border);
+      border-radius: var(--radius); cursor: pointer;
+      background: var(--c-white); transition: border-color .15s, background .15s;
+      font-family: var(--f-body); font-size: .9rem; color: var(--c-brown);
+      user-select: none;
+    }
+    .payment-option:hover { border-color: var(--c-faded); }
+    .payment-option input[type="radio"] {
+      accent-color: var(--c-brick); width: 17px; height: 17px; flex-shrink: 0; cursor: pointer;
+    }
+    .payment-option.selected { border-color: var(--c-brick); background: rgba(184,58,26,.04); }
+    .payment-option-info .name { font-weight: 700; color: var(--c-navy); }
+    .payment-option-info .sub  { font-size: .77rem; color: var(--c-faded); margin-top: 1px; }
+
+    /* Payment instruction box */
+    .payment-instruction {
+      display: none; background: #fdf6e3;
+      border: 2px solid var(--c-gold); border-radius: var(--radius);
+      padding: 14px 18px; margin-top: 2px;
+    }
+    .payment-instruction.active { display: block; }
+    .instr-title {
+      font-family: var(--f-display); font-size: .8rem; letter-spacing: .09em;
+      color: var(--c-faded); margin-bottom: 6px;
+    }
+    .instr-account {
+      font-family: var(--f-body); font-size: .92rem; color: var(--c-navy); line-height: 1.7;
+    }
+    .instr-account strong { font-size: 1.05rem; color: var(--c-brick); letter-spacing: .02em; }
+
+    /* QRIS image */
+    .qris-box {
+      display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 0;
+    }
+    .qris-img {
+      max-width: 260px; width: 100%; border-radius: var(--radius);
+      border: 2px solid var(--c-border); display: block;
+    }
+    .qris-label { font-family: var(--f-display); font-size: .7rem; letter-spacing: .1em; color: var(--c-faded); }
+
+    /* TnC row */
+    .tnc-row {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 12px 14px; background: var(--c-white);
+      border: 2px solid var(--c-border); border-radius: var(--radius);
+    }
+    .tnc-row input[type="checkbox"] {
+      width: 18px; height: 18px; margin-top: 2px;
+      accent-color: var(--c-brick); flex-shrink: 0; cursor: pointer;
+    }
+    .tnc-row label { font-family: var(--f-body); font-size: .875rem; color: var(--c-brown); cursor: pointer; line-height: 1.55; }
+    .tnc-row label strong { color: var(--c-brick); }
+
+    /* Responsive */
+    @media (max-width: 860px) {
+      .checkout-layout { grid-template-columns: 1fr; }
+      .order-summary-card { position: static; }
+    }
+  </style>
+</head>
+<body class="page-wrap">
+
+<!-- ── Navbar ──────────────────────────────────────────────── -->
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="products.html" class="site-logo">
+      FESTIVAL TICKET
+      <span>STAND UP COMEDY TOUR</span>
+    </a>
+    <nav class="nav-links">
+      <a href="products.html" id="nav-link-products" class="nav-link">TIKET</a>
+      <a href="cart.html"     id="nav-link-cart"     class="nav-link cart-badge-wrap">
+        KERANJANG
+        <span class="cart-count-badge" id="cart-count-badge">0</span>
+      </a>
+      <span id="nav-user-info" style="font-size:.78rem;"></span>
+      <button id="btn-nav-logout" class="btn btn-danger btn-sm" onclick="Auth.logout()">KELUAR</button>
+    </nav>
+  </div>
+</header>
+
+<!-- ── Konten Utama ─────────────────────────────────────────── -->
+<main class="content-area">
+  <div class="container">
+    <h1 class="page-title">
+      CHECKOUT
+      <small>Lengkapi data pembeli &amp; metode pembayaran</small>
+    </h1>
+
+    <div class="checkout-layout" id="checkout-layout">
+
+      <!-- ══ KOLOM KIRI: Form ══════════════════════════════ -->
+      <div>
+        <!-- Error global -->
+        <div id="error-msg-checkout" class="alert alert-error hidden" role="alert" aria-live="polite"></div>
+
+        <form id="form-checkout" novalidate>
+
+          <!-- ① DATA PEMBELI ───────────────────────────── -->
+          <div class="checkout-form-card checkout-section">
+            <h2 class="checkout-section-title">① DATA PEMBELI</h2>
+
+            <div class="form-group">
+              <label class="form-label" for="input-nama-lengkap">NAMA LENGKAP</label>
+              <input type="text" id="input-nama-lengkap" name="nama_pembeli"
+                class="form-control" placeholder="Masukkan nama lengkap Anda" required>
+            </div>
+
+            <div class="form-group mt-md">
+              <label class="form-label" for="input-nomor-telepon">NOMOR TELEPON</label>
+              <input type="tel" id="input-nomor-telepon" name="telepon"
+                class="form-control" placeholder="08xxxxxxxxxx" required>
+            </div>
+
+            <div class="form-group mt-md">
+              <label class="form-label" for="input-email">EMAIL KONFIRMASI</label>
+              <input type="email" id="input-email" name="email"
+                class="form-control" placeholder="nama@email.com" required>
+              <span class="form-hint">Invoice pesanan dikirim ke alamat ini</span>
+            </div>
+
+            <div class="form-group mt-md">
+              <label class="form-label" for="input-alamat-pengiriman">ALAMAT PENGIRIMAN E-TICKET</label>
+              <textarea id="input-alamat-pengiriman" name="alamat_pengiriman"
+                class="form-control" rows="3"
+                placeholder="Jl. Nama Jalan No. XX, Kecamatan, Kota, Kode Pos"
+                required></textarea>
+              <span class="form-hint">E-ticket akan dikirimkan ke email; alamat ini untuk keperluan arsip</span>
+            </div>
+          </div>
+
+          <!-- ② METODE PEMBAYARAN ───────────────────────── -->
+          <div class="checkout-form-card checkout-section">
+            <h2 class="checkout-section-title">② METODE PEMBAYARAN</h2>
+
+            <div class="payment-options" id="payment-options">
+
+              <label class="payment-option" id="opt-bank">
+                <input type="radio" id="radio-bank" name="metode_pembayaran" value="bank">
+                <span style="font-size:1.4rem">🏦</span>
+                <div class="payment-option-info">
+                  <div class="name">Transfer Bank</div>
+                  <div class="sub">BCA · BRI · Mandiri · BNI</div>
+                </div>
+              </label>
+
+              <label class="payment-option" id="opt-dana">
+                <input type="radio" id="radio-dana" name="metode_pembayaran" value="dana">
+                <span style="font-size:1.4rem">💙</span>
+                <div class="payment-option-info">
+                  <div class="name">E-Wallet — DANA</div>
+                  <div class="sub">Transfer saldo DANA ke nomor terdaftar</div>
+                </div>
+              </label>
+
+              <label class="payment-option" id="opt-qris">
+                <input type="radio" id="radio-qris" name="metode_pembayaran" value="qris">
+                <span style="font-size:1.4rem">📲</span>
+                <div class="payment-option-info">
+                  <div class="name">QRIS</div>
+                  <div class="sub">Scan dengan GoPay · OVO · ShopeePay · dll.</div>
+                </div>
+              </label>
+
+            </div>
+
+            <!-- Instruksi Transfer Bank -->
+            <div id="instruksi-bank" class="payment-instruction">
+              <p class="instr-title">INSTRUKSI PEMBAYARAN — TRANSFER BANK</p>
+              <div class="instr-account">
+                Nama Penerima &nbsp;: <strong>IZHAR</strong><br>
+                No. Rekening &nbsp;&nbsp;: <strong>507201029098535</strong><br>
+                <span style="font-size:.8rem;color:var(--c-faded);">Pastikan nominal transfer sesuai total pesanan.</span>
+              </div>
+            </div>
+
+            <!-- Instruksi DANA -->
+            <div id="instruksi-dana" class="payment-instruction">
+              <p class="instr-title">INSTRUKSI PEMBAYARAN — E-WALLET DANA</p>
+              <div class="instr-account">
+                Nama Penerima &nbsp;: <strong>IZHAR</strong><br>
+                Nomor DANA &nbsp;&nbsp;&nbsp;: <strong>082154108080</strong><br>
+                <span style="font-size:.8rem;color:var(--c-faded);">Sertakan catatan nomor pesanan saat transfer.</span>
+              </div>
+            </div>
+
+            <!-- Instruksi QRIS -->
+            <div id="instruksi-qris" class="payment-instruction">
+              <p class="instr-title">INSTRUKSI PEMBAYARAN — QRIS</p>
+              <div class="qris-box">
+                <img src="qris.jpeg" alt="QRIS a.n. IZHAR" class="qris-img">
+                <span class="qris-label">SCAN MENGGUNAKAN APLIKASI E-WALLET ANDA</span>
+              </div>
+              <div class="instr-account" style="margin-top:8px">
+                Scan kode QRIS di atas <strong>a.n. IZHAR</strong>.<br>
+                <span style="font-size:.8rem;color:var(--c-faded);">Tersedia di GoPay, OVO, ShopeePay, DANA, dan semua e-wallet berlogo QRIS.</span>
+              </div>
+            </div>
+
+
+          </div>
+
+          <!-- ③ KONFIRMASI & S&K ───────────────────────── -->
+          <div class="checkout-form-card checkout-section">
+            <h2 class="checkout-section-title">③ KONFIRMASI PESANAN</h2>
+
+            <div class="tnc-row">
+              <input type="checkbox" id="checkbox-tnc" name="tnc">
+              <label for="checkbox-tnc">
+                Saya menyetujui <strong>syarat dan ketentuan acara</strong> serta memahami bahwa
+                tiket yang sudah terkonfirmasi tidak dapat dikembalikan atau ditukar.
+              </label>
+            </div>
+
+            <div class="mt-lg">
+              <button type="submit" id="btn-konfirmasi-pesanan" class="btn btn-gold" style="width:100%">
+                KONFIRMASI PEMESANAN
+              </button>
+            </div>
+
+            <div class="mt-md">
+              <a href="cart.html" id="btn-kembali-cart" class="btn btn-outline" style="width:100%;text-align:center;display:flex">
+                ← KEMBALI KE KERANJANG
+              </a>
+            </div>
+          </div>
+
+        </form>
+      </div>
+
+      <!-- ══ KOLOM KANAN: Ringkasan Pesanan ════════════════ -->
+      <aside class="order-summary-card" id="checkout-order-summary" aria-label="Ringkasan pesanan">
+        <h3 class="order-summary-title">✦ RINGKASAN PESANAN</h3>
+        <div id="checkout-summary-items">
+          <!-- Diisi oleh checkout.js -->
+        </div>
+        <div class="summary-row summary-total-row">
+          <span class="lbl">TOTAL</span>
+          <span class="val" id="checkout-total-price">Rp 0</span>
+        </div>
+      </aside>
+
+    </div><!-- /checkout-layout -->
+  </div>
+</main>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/checkout.js"></script>
+</body>
+</html>

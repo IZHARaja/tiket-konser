@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar Tiket — Festival Stand Up Comedy Tour</title>
+  <link rel="stylesheet" href="assets/css/retro-ticket.css">
+</head>
+<body class="page-wrap">
+
+<!-- ── Navbar ──────────────────────────────────────────────── -->
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="products.html" class="site-logo">
+      FESTIVAL TICKET
+      <span>STAND UP COMEDY TOUR</span>
+    </a>
+    <nav class="nav-links">
+      <a href="products.html" id="nav-link-products" class="nav-link active">TIKET</a>
+      <a href="cart.html"     id="nav-link-cart"     class="nav-link cart-badge-wrap">
+        KERANJANG
+        <span class="cart-count-badge" id="cart-count-badge">0</span>
+      </a>
+      <a href="my-orders.html" class="nav-link">PESANAN SAYA</a>
+      <span id="nav-user-info" class="text-muted" style="font-size:.78rem;"></span>
+      <button id="btn-nav-logout" class="btn btn-danger btn-sm" onclick="Auth.logout()">KELUAR</button>
+    </nav>
+  </div>
+</header>
+
+<!-- ── Konten Utama ─────────────────────────────────────────── -->
+<main class="content-area">
+  <div class="container">
+    <h1 class="page-title">
+      PILIH TIKET
+      <small>Festival Stand Up Comedy Tour · Sabtu, 15 Maret 2025 · Jakarta International Stadium</small>
+    </h1>
+
+    <!-- Pesan error loading produk -->
+    <div id="product-error" class="alert alert-error hidden" role="alert"></div>
+
+    <!-- Status loading -->
+    <div id="product-loading" class="text-center mt-lg" style="color:var(--c-faded);font-family:var(--f-special);">
+      Memuat daftar tiket…
+    </div>
+
+    <!-- Grid tiket — diisi oleh products.js -->
+    <div id="product-grid" class="ticket-grid" role="list" aria-label="Daftar Tiket"></div>
+  </div>
+</main>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/products.js"></script>
+<script>
+  // Floating "Kembali ke Panel Admin" untuk sesi admin
+  if (Auth.isAdmin()) {
+    const fab = document.createElement('a');
+    fab.href = 'admin.html';
+    fab.textContent = '⚙ PANEL ADMIN';
+    fab.style.cssText = [
+      'position:fixed', 'bottom:24px', 'right:24px', 'z-index:9999',
+      'background:#1A2845', 'color:#C9913A', 'padding:12px 20px',
+      'border-radius:4px', 'font-family:var(--f-display)', 'font-size:.85rem',
+      'letter-spacing:.07em', 'text-decoration:none', 'box-shadow:0 4px 14px rgba(0,0,0,.35)',
+      'border:2px solid #C9913A',
+    ].join(';');
+    document.body.appendChild(fab);
+  }
+</script>
+</body>
+</html>

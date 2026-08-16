@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pesanan Saya — Festival Stand Up Comedy Tour</title>
+  <link rel="stylesheet" href="assets/css/retro-ticket.css">
+  <style>
+    .orders-page { max-width: 780px; margin: 0 auto; padding: 32px 16px 64px; }
+    .orders-title { font-family: var(--f-display); font-size: 2rem; letter-spacing: .08em; color: var(--c-navy); margin-bottom: 4px; }
+    .orders-sub   { font-size: .82rem; color: var(--c-faded); margin-bottom: 28px; }
+
+    .order-card {
+      background: var(--c-ticket); border: 2px solid var(--c-border);
+      border-radius: var(--radius); margin-bottom: 18px; overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .order-card-header {
+      background: var(--c-navy); display: flex; align-items: center;
+      justify-content: space-between; padding: 10px 18px; flex-wrap: wrap; gap: 8px;
+    }
+    .order-card-id   { font-family: var(--f-body); font-size: .72rem; color: rgba(255,255,255,.55); }
+    .order-card-date { font-size: .72rem; color: rgba(255,255,255,.4); }
+
+    .s-badge {
+      display: inline-block; padding: 3px 10px; border-radius: 3px;
+      font-family: var(--f-display); font-size: .75rem; letter-spacing: .06em;
+    }
+    .s-DRAFT     { background: #e8c06a; color: #3d2b00; }
+    .s-CONFIRMED { background: #2d6e3a; color: #d4edda; }
+    .s-COMPLETED { background: #1a2845; color: #c9913a; border: 1px solid #c9913a; }
+    .s-CANCELLED { background: #b83a1a; color: #fff; }
+
+    .order-card-body { padding: 16px 18px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+    .order-detail    { flex: 1; min-width: 200px; }
+    .order-detail p  { margin: 4px 0; font-size: .88rem; color: var(--c-navy); }
+    .order-detail .lbl { color: var(--c-faded); font-size: .78rem; }
+    .order-total { font-family: var(--f-display); font-size: 1.4rem; color: var(--c-brick); white-space: nowrap; }
+
+    .order-card-actions { padding: 0 18px 16px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .order-card-actions .btn { justify-content: center; }
+
+    .notice-strip {
+      margin: 0 18px 16px; padding: 12px 14px; border-radius: 4px;
+      border: 1px solid transparent; font-size: .82rem; line-height: 1.6;
+    }
+    .notice-strip strong { display: block; font-family: var(--f-display); letter-spacing: .05em; margin-bottom: 4px; }
+    .notice-pending { background: #fff4d3; border-color: #d8b15a; color: #5a4516; }
+    .notice-review { background: #eaf2ff; border-color: #7394c8; color: #223e67; }
+    .notice-success { background: #e9f7ec; border-color: #5f9a69; color: #1f4c29; }
+    .notice-complete { background: #eef2f8; border-color: #1a2845; color: #1a2845; }
+    .notice-cancelled { background: #fde9e3; border-color: #b83a1a; color: #7a2611; }
+
+    .order-meta-note { font-size: .76rem; color: var(--c-faded); margin-top: 10px; line-height: 1.6; }
+    .order-email-target { display: inline-block; margin-top: 8px; font-size: .78rem; color: var(--c-faded); }
+
+    .ticket-list { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+    .ticket-chip {
+      border: 1px solid #2d6e3a; background: #f4fbf5; color: #1b5126;
+      border-radius: 999px; padding: 7px 12px; font-size: .75rem;
+      font-family: var(--f-special); cursor: pointer;
+    }
+    .ticket-chip:hover { background: #2d6e3a; color: #f4fbf5; }
+    .asset-block { display:flex; flex-direction:column; gap:8px; width:100%; }
+    .asset-row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .asset-label { font-size:.78rem; color:var(--c-faded); min-width:110px; }
+
+    .eticket-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #1a5c2a; color: #d4edda; padding: 4px 12px;
+      border-radius: 3px; font-size: .78rem; font-family: var(--f-display); letter-spacing: .05em;
+    }
+
+    .empty-state { text-align: center; padding: 60px 20px; color: var(--c-faded); }
+    .empty-state h3 { font-family: var(--f-display); font-size: 1.4rem; color: var(--c-navy); margin-bottom: 8px; }
+  </style>
+</head>
+<body class="page-wrap">
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="products.html" class="site-logo">FESTIVAL TICKET<span>STAND UP COMEDY TOUR</span></a>
+    <nav class="nav-links">
+      <a href="products.html" class="nav-link">TIKET</a>
+      <a href="cart.html" class="nav-link cart-badge-wrap">KERANJANG<span class="cart-count-badge" id="cart-count-badge">0</span></a>
+      <a href="my-orders.html" class="nav-link active">PESANAN SAYA</a>
+      <span id="nav-user-info" class="text-muted" style="font-size:.78rem"></span>
+      <button class="btn btn-danger btn-sm" onclick="Auth.logout()">KELUAR</button>
+    </nav>
+  </div>
+</header>
+
+<main class="content-area">
+  <div class="orders-page">
+    <h1 class="orders-title">PESANAN SAYA</h1>
+    <p class="orders-sub">Riwayat pembelian tiket Anda. Struk PDF tersedia setelah pembayaran dikonfirmasi admin.</p>
+
+    <div id="orders-loading" style="text-align:center;padding:40px;color:var(--c-faded);font-family:var(--f-special)">Memuat pesanan…</div>
+    <div id="orders-container"></div>
+  </div>
+</main>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/api.js"></script>
+<script>
+  Auth.requireAuth();
+  Auth.renderUserInfo();
+  updateCartBadge();
+  injectAdminFab();
+
+  const STATUS_LABEL = {
+    DRAFT:     'MENUNGGU PEMBAYARAN',
+    CONFIRMED: 'PEMBAYARAN SUKSES',
+    COMPLETED: 'SELESAI',
+    CANCELLED: 'DIBATALKAN',
+  };
+  let loadedOrders = [];
+
+  function formatDate(value) {
+    if (!value) return '—';
+    return new Date(value).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+  }
+
+  async function downloadProtectedFile(url, downloadName) {
+    const token = Auth.getToken();
+    const response = await fetch(url, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+    if (!response.ok) throw new Error('File belum tersedia');
+
+    const blob = await response.blob();
+    const anchor = document.createElement('a');
+    anchor.href = URL.createObjectURL(blob);
+    anchor.download = downloadName;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(anchor.href);
+  }
+
+  function downloadStruk(orderId) {
+    downloadProtectedFile(
+      `${CONFIG.API_BASE}/orders/${orderId}/struk`,
+      `struk-${orderId.substring(0, 8).toUpperCase()}.pdf`
+    ).catch(() => Toast && Toast.error('Struk belum tersedia.')); 
+  }
+
+  function downloadStrukImage(orderId) {
+    downloadProtectedFile(
+      `${CONFIG.API_BASE}/orders/${orderId}/struk/image`,
+      `struk-${orderId.substring(0, 8).toUpperCase()}.svg`
+    ).catch(() => Toast && Toast.error('Image struk belum tersedia.'));
+  }
+
+  function downloadTicket(orderId, index, ticketId) {
+    downloadProtectedFile(
+      `${CONFIG.API_BASE}/orders/${orderId}/tickets/${index}`,
+      `${ticketId}.pdf`
+    ).catch(() => Toast && Toast.error('Tiket belum tersedia.'));
+  }
+
+  function downloadTicketImage(orderId, index, ticketId) {
+    downloadProtectedFile(
+      `${CONFIG.API_BASE}/orders/${orderId}/tickets/${index}/image`,
+      `${ticketId}.svg`
+    ).catch(() => Toast && Toast.error('Image tiket belum tersedia.'));
+  }
+
+  function buildNotice(order) {
+    if (order.status === 'CANCELLED') {
+      return { cls: 'notice-cancelled', title: 'Pesanan dibatalkan', text: order.last_customer_notice || 'Pesanan ini tidak dapat diproses lebih lanjut.' };
+    }
+    if (order.status === 'COMPLETED') {
+      return { cls: 'notice-complete', title: 'Pesanan selesai', text: order.last_customer_notice || 'Pembayaran sukses, tiket valid, dan struk siap diunduh dari akun Anda.' };
+    }
+    if (order.status === 'CONFIRMED') {
+      return { cls: 'notice-success', title: 'Pembayaran berhasil', text: order.last_customer_notice || 'Notifikasi email sudah dikirim dan file resmi tersedia di akun Anda.' };
+    }
+    if (order.payment_verification_status === 'UNDER_REVIEW') {
+      return { cls: 'notice-review', title: 'Sedang diverifikasi admin', text: order.last_customer_notice || 'Bukti pembayaran sudah diterima dan sedang diperiksa.' };
+    }
+    return { cls: 'notice-pending', title: 'Menunggu bukti pembayaran', text: order.last_customer_notice || 'Upload bukti pembayaran agar admin dapat memverifikasi pesanan.' };
+  }
+
+  function buildMetaNote(order) {
+    const notes = [];
+    if (order.payment_proof_uploaded_at) notes.push(`Bukti bayar: ${formatDate(order.payment_proof_uploaded_at)}`);
+    if (order.payment_verified_at) notes.push(`Terverifikasi: ${formatDate(order.payment_verified_at)}`);
+    if (order.completed_at) notes.push(`Selesai: ${formatDate(order.completed_at)}`);
+    return notes.join(' · ');
+  }
+
+  function buildDraftGroupKey(order) {
+    if (order.checkout_batch_id) return `batch:${order.checkout_batch_id}`;
+    return [
+      'legacy-draft',
+      order.email || '',
+      order.metode_pembayaran || '',
+      String(order.created_at || '').slice(0, 16),
+      order.payment_verification_status || '',
+    ].join('||');
+  }
+
+  function collectRelatedDraftIds(order) {
+    if (order.status !== 'DRAFT' || order.payment_verification_status === 'UNDER_REVIEW') return [order.id];
+    const groupKey = buildDraftGroupKey(order);
+    return loadedOrders
+      .filter((item) => item.status === 'DRAFT' && item.payment_verification_status !== 'UNDER_REVIEW' && buildDraftGroupKey(item) === groupKey)
+      .map((item) => item.id);
+  }
+
+  async function deleteDraftOrders(idsValue) {
+    const orderIds = String(idsValue || '').split(',').filter(Boolean);
+    if (!orderIds.length) return;
+    const label = orderIds.length > 1 ? `${orderIds.length} draft checkout ini` : 'draft pesanan ini';
+    if (!confirm(`Hapus ${label}? Stok tiket akan dikembalikan.`)) return;
+
+    const res = orderIds.length > 1
+      ? await Api.deleteDraftOrders(orderIds)
+      : await Api.deleteDraftOrder(orderIds[0]);
+
+    if (!res?.success) {
+      Toast && Toast.error(res?.message || 'Gagal menghapus draft pesanan.');
+      return;
+    }
+
+    Toast && Toast.success(`${label} berhasil dihapus.`);
+    await loadMyOrders();
+  }
+
+  function renderTicketButtons(order) {
+    if (!Array.isArray(order.ticket_files) || !order.ticket_files.length) {
+      return '<span style="font-size:.78rem;color:var(--c-faded)">E-ticket resmi sedang disiapkan server.</span>';
+    }
+
+    return `
+      <div class="asset-block">
+        ${order.ticket_files.map((ticket) => `
+          <div class="asset-row">
+            <span class="asset-label">${ticket.ticket_id}</span>
+            <button class="ticket-chip" onclick="downloadTicket('${order.id}', ${ticket.index}, '${ticket.ticket_id}')">PDF</button>
+            <button class="ticket-chip" onclick="downloadTicketImage('${order.id}', ${ticket.index}, '${ticket.ticket_id}')">IMAGE</button>
+          </div>`).join('')}
+      </div>`;
+  }
+
+  function renderCard(order) {
+    const canDownload = order.status === 'CONFIRMED' || order.status === 'COMPLETED';
+    const notice = buildNotice(order);
+    const metaNote = buildMetaNote(order);
+    const relatedDraftIds = collectRelatedDraftIds(order);
+    const uploadLabel = relatedDraftIds.length > 1 ? `UPLOAD BUKTI ${relatedDraftIds.length} DRAFT` : 'UPLOAD BUKTI BAYAR';
+    const deleteLabel = relatedDraftIds.length > 1 ? `HAPUS ${relatedDraftIds.length} DRAFT` : 'HAPUS DRAFT';
+    const proofLink = order.status === 'DRAFT' && order.payment_verification_status !== 'UNDER_REVIEW'
+      ? `<a class="btn btn-outline btn-sm" href="payment-proof.html?ids=${relatedDraftIds.join(',')}&method=${encodeURIComponent(order.metode_pembayaran || 'bank')}">${uploadLabel}</a>`
+      : '';
+    const deleteDraftBtn = order.status === 'DRAFT' && order.payment_verification_status !== 'UNDER_REVIEW'
+      ? `<button class="btn btn-danger btn-sm" onclick="deleteDraftOrders('${relatedDraftIds.join(',')}')">${deleteLabel}</button>`
+      : '';
+
+    return `
+      <div class="order-card">
+        <div class="order-card-header">
+          <div>
+            <div class="order-card-id"># ${order.id}</div>
+            <div class="order-card-date">${formatDate(order.created_at)}</div>
+          </div>
+          <span class="s-badge s-${order.status}">${STATUS_LABEL[order.status] || order.status}</span>
+        </div>
+        <div class="order-card-body">
+          <div class="order-detail">
+            <p><span class="lbl">Event</span><br><strong>${order.nama_event || order.nama_produk}</strong></p>
+            <p><span class="lbl">Paket Tiket</span> ${order.nama_produk}</p>
+            <p><span class="lbl">Kategori</span> ${order.kategori || '-'}</p>
+            <p><span class="lbl">Jumlah</span> ${order.jumlah} tiket</p>
+            <p><span class="lbl">Metode Bayar</span> ${(order.metode_pembayaran || '-').toUpperCase()}</p>
+            <span class="order-email-target">Notifikasi pembayaran dikirim ke email checkout: <strong>${order.email}</strong></span>
+          </div>
+          <div style="text-align:right">
+            <div class="order-total">${formatRupiah(order.total_harga)}</div>
+            ${order.status === 'COMPLETED' || order.ticket_email_sent_at ? '<div class="eticket-badge" style="margin-top:8px">✉ Notifikasi Email Terkirim</div>' : ''}
+          </div>
+        </div>
+        <div class="notice-strip ${notice.cls}">
+          <strong>${notice.title}</strong>
+          ${notice.text}
+          ${metaNote ? `<div class="order-meta-note">${metaNote}</div>` : ''}
+        </div>
+        <div class="order-card-actions">
+          ${proofLink}
+          ${deleteDraftBtn}
+          ${canDownload ? `<div class="asset-row"><span class="asset-label">Struk Resmi</span><button class="btn btn-gold btn-sm" onclick="downloadStruk('${order.id}')">PDF</button><button class="btn btn-outline btn-sm" onclick="downloadStrukImage('${order.id}')">IMAGE</button></div>` : '<span style="font-size:.78rem;color:var(--c-faded);padding:4px 0">Struk tersedia setelah pembayaran dikonfirmasi admin.</span>'}
+          ${canDownload ? renderTicketButtons(order) : ''}
+        </div>
+      </div>`;
+  }
+
+  async function loadMyOrders() {
+    const res = await Api.getMyOrders().catch(() => null);
+
+    document.getElementById('orders-loading').style.display = 'none';
+    const container = document.getElementById('orders-container');
+
+    if (!res || !res.success || !res.data.length) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <h3>Belum Ada Pesanan</h3>
+          <p>Anda belum pernah membeli tiket.<br>Yuk beli tiket sekarang!</p>
+          <a href="products.html" class="btn btn-primary" style="margin-top:16px">LIHAT TIKET</a>
+        </div>`;
+      return;
+    }
+
+    // Tampilkan terbaru di atas
+    loadedOrders = [...res.data].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    container.innerHTML = loadedOrders.map(renderCard).join('');
+  }
+
+  loadMyOrders();
+</script>
+</body>
+</html>

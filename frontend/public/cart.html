@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Keranjang — Festival Stand Up Comedy Tour</title>
+  <link rel="stylesheet" href="assets/css/retro-ticket.css">
+</head>
+<body class="page-wrap">
+
+<!-- ── Navbar ──────────────────────────────────────────────── -->
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="products.html" class="site-logo">
+      FESTIVAL TICKET
+      <span>STAND UP COMEDY TOUR</span>
+    </a>
+    <nav class="nav-links">
+      <a href="products.html" id="nav-link-products" class="nav-link">TIKET</a>
+      <a href="cart.html"     id="nav-link-cart"     class="nav-link active cart-badge-wrap">
+        KERANJANG
+        <span class="cart-count-badge" id="cart-count-badge">0</span>
+      </a>
+      <span id="nav-user-info" class="text-muted" style="font-size:.78rem;"></span>
+      <button id="btn-nav-logout" class="btn btn-danger btn-sm" onclick="Auth.logout()">KELUAR</button>
+    </nav>
+  </div>
+</header>
+
+<!-- ── Konten Utama ─────────────────────────────────────────── -->
+<main class="content-area">
+  <div class="container">
+    <h1 class="page-title">
+      KERANJANG BELANJA
+      <small>Tinjau dan sesuaikan jumlah tiket Anda</small>
+    </h1>
+
+    <!-- Pesan error validasi kuantitas -->
+    <div id="error-msg-cart" class="alert alert-error hidden" role="alert" aria-live="polite"></div>
+
+    <!-- Keranjang kosong -->
+    <div id="empty-cart-msg" class="empty-state hidden">
+      <div class="empty-icon">🎟️</div>
+      <h3>KERANJANG KOSONG</h3>
+      <p class="mt-sm">Tambahkan tiket dari halaman daftar tiket.</p>
+      <a href="products.html" id="btn-ke-produk" class="btn btn-secondary mt-md">LIHAT TIKET</a>
+    </div>
+
+    <!-- Tabel keranjang -->
+    <div id="cart-container">
+      <table class="cart-table" id="cart-table" aria-label="Keranjang belanja">
+        <thead>
+          <tr>
+            <th>TIKET</th>
+            <th>KATEGORI</th>
+            <th>HARGA SATUAN</th>
+            <th>JUMLAH</th>
+            <th>SUBTOTAL</th>
+            <th>AKSI</th>
+          </tr>
+        </thead>
+        <tbody id="cart-table-body">
+          <!-- Diisi oleh cart.js -->
+        </tbody>
+      </table>
+
+      <!-- Ringkasan & aksi -->
+      <div class="cart-summary-box">
+        <div>
+          <p class="cart-total-label">TOTAL PEMBAYARAN</p>
+          <p class="cart-total-amount" id="cart-total-price">Rp 0</p>
+          <p class="text-muted mt-sm" style="font-size:.75rem;" id="cart-item-count">0 tiket</p>
+        </div>
+        <div class="cart-actions">
+          <a href="products.html" id="btn-lanjut-belanja" class="btn btn-outline">← TAMBAH TIKET</a>
+          <button id="btn-lanjut-checkout" class="btn btn-gold" onclick="goToCheckout()">
+            LANJUT CHECKOUT →
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/cart.js"></script>
+</body>
+</html>

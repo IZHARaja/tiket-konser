@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar Akun — Festival Stand Up Comedy Tour</title>
+  <link rel="stylesheet" href="assets/css/retro-ticket.css">
+</head>
+<body>
+
+<div id="login-page-container" class="login-page">
+  <div class="login-ticket" role="main" aria-label="Form Registrasi">
+
+    <div class="login-ticket-header">
+      <p class="login-logo-label">✦ NEW MEMBER ✦</p>
+      <h1 class="login-event-title">FESTIVAL<br>STAND UP<br>COMEDY TOUR</h1>
+      <p class="login-event-subtitle">DAFTAR AKUN BARU</p>
+    </div>
+
+    <div class="login-stub-div" aria-hidden="true">
+      <div class="login-stub-dashes"></div>
+    </div>
+
+    <div class="login-ticket-body">
+      <p style="font-family:var(--f-special);text-align:center;color:var(--c-faded);font-size:.82rem;">
+        Buat akun untuk mulai memesan tiket
+      </p>
+
+      <div id="error-msg-register" class="alert alert-error" role="alert" aria-live="polite"></div>
+      <div id="success-msg-register" class="alert" style="background:#d4edda;color:#1a5c2a;border:1px solid #2d6e3a;display:none;padding:10px 14px;border-radius:4px;font-size:.85rem;"></div>
+
+      <form id="form-register" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="input-nama">NAMA LENGKAP</label>
+          <input type="text" id="input-nama" name="nama" class="form-control"
+                 placeholder="Nama Anda" autocomplete="name" required>
+        </div>
+
+        <div class="form-group mt-md">
+          <label class="form-label" for="input-email">EMAIL</label>
+          <input type="email" id="input-email" name="email" class="form-control"
+                 placeholder="nama@email.com" autocomplete="email" required>
+        </div>
+
+        <div class="form-group mt-md">
+          <label class="form-label" for="input-password">PASSWORD</label>
+          <input type="password" id="input-password" name="password" class="form-control"
+                 placeholder="Minimal 6 karakter" autocomplete="new-password" required>
+        </div>
+
+        <div class="form-group mt-md">
+          <label class="form-label" for="input-confirm">KONFIRMASI PASSWORD</label>
+          <input type="password" id="input-confirm" name="confirm" class="form-control"
+                 placeholder="Ulangi password" autocomplete="new-password" required>
+        </div>
+
+        <div class="mt-lg">
+          <button type="submit" id="btn-register" class="btn btn-gold" style="width:100%;">
+            DAFTAR SEKARANG
+          </button>
+        </div>
+      </form>
+
+      <p style="text-align:center;margin-top:16px;font-size:.83rem;color:var(--c-faded)">
+        Sudah punya akun?
+        <a href="login.html" style="color:var(--c-brick);font-weight:700;text-decoration:none">MASUK DI SINI</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/api.js"></script>
+<script>
+  if (Auth.isLoggedIn()) window.location.href = 'products.html';
+
+  document.getElementById('form-register').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn      = document.getElementById('btn-register');
+    const errEl    = document.getElementById('error-msg-register');
+    const okEl     = document.getElementById('success-msg-register');
+    const nama     = document.getElementById('input-nama').value.trim();
+    const email    = document.getElementById('input-email').value.trim();
+    const password = document.getElementById('input-password').value;
+    const confirm  = document.getElementById('input-confirm').value;
+
+    errEl.textContent = '';
+    okEl.style.display = 'none';
+
+    if (!nama)  { errEl.textContent = 'Nama lengkap wajib diisi.'; return; }
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      errEl.textContent = 'Format email tidak valid.'; return;
+    }
+    if (password.length < 6) { errEl.textContent = 'Password minimal 6 karakter.'; return; }
+    if (password !== confirm) { errEl.textContent = 'Konfirmasi password tidak cocok.'; return; }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Mendaftarkan…';
+
+    try {
+      const result = await Api.register(nama, email, password);
+      if (result.success) {
+        Auth.setSession(result.data.token, result.data.user);
+        okEl.textContent = `Berhasil! Selamat datang, ${result.data.user.nama}. Mengalihkan…`;
+        okEl.style.display = 'block';
+        setTimeout(() => { window.location.href = 'products.html'; }, 1200);
+      } else {
+        errEl.textContent = result.message || 'Registrasi gagal.';
+        btn.disabled = false;
+        btn.textContent = 'DAFTAR SEKARANG';
+      }
+    } catch {
+      errEl.textContent = 'Gagal menghubungi server. Pastikan backend berjalan.';
+      btn.disabled = false;
+      btn.textContent = 'DAFTAR SEKARANG';
+    }
+  });
+</script>
+</body>
+</html>

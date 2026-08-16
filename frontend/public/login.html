@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Festival Stand Up Comedy Tour</title>
+  <link rel="stylesheet" href="assets/css/retro-ticket.css">
+</head>
+<body>
+
+<div id="login-page-container" class="login-page">
+  <div class="login-ticket" role="main" aria-label="Form Login">
+
+    <!-- ── Header Tiket ───────────────────────────────────────── -->
+    <div class="login-ticket-header">
+      <p class="login-logo-label">✦ ADMIT ONE ✦</p>
+      <h1 class="login-event-title">FESTIVAL<br>STAND UP<br>COMEDY TOUR</h1>
+      <p class="login-event-subtitle">TICKET COUNTER · LOKET PEMBELIAN</p>
+    </div>
+
+    <!-- ── Garis Stub (Takik) ─────────────────────────────────── -->
+    <div class="login-stub-div" aria-hidden="true">
+      <div class="login-stub-dashes"></div>
+    </div>
+
+    <!-- ── Isi Form ───────────────────────────────────────────── -->
+    <div class="login-ticket-body">
+      <p style="font-family:var(--f-special);text-align:center;color:var(--c-faded);font-size:.82rem;">
+        Masuk untuk melanjutkan pembelian tiket
+      </p>
+
+      <!-- Wadah pesan error — PENTING untuk Selenium POM -->
+      <div id="error-msg-login" class="alert alert-error" role="alert" aria-live="polite"></div>
+
+      <form id="form-login" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="input-email">EMAIL</label>
+          <input
+            type="email"
+            id="input-email"
+            name="email"
+            class="form-control"
+            placeholder="nama@email.com"
+            autocomplete="username"
+            required
+          >
+        </div>
+
+        <div class="form-group mt-md">
+          <label class="form-label" for="input-password">PASSWORD</label>
+          <input
+            type="password"
+            id="input-password"
+            name="password"
+            class="form-control"
+            placeholder="••••••••"
+            autocomplete="current-password"
+            required
+          >
+        </div>
+
+        <div class="mt-lg">
+          <button type="submit" id="btn-login" class="btn btn-gold" style="width:100%;">
+            MASUK / LOGIN
+          </button>
+        </div>
+      </form>
+
+      <p style="text-align:center;margin-top:16px;font-size:.83rem;color:var(--c-faded)">
+        Belum punya akun?
+        <a href="register.html" style="color:var(--c-brick);font-weight:700;text-decoration:none">DAFTAR DI SINI</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/api.js"></script>
+<script>
+  // Langsung ke halaman produk jika sudah login
+  if (Auth.isLoggedIn()) window.location.href = 'products.html';
+
+  document.getElementById('form-login').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn     = document.getElementById('btn-login');
+    const errEl   = document.getElementById('error-msg-login');
+    const emailEl = document.getElementById('input-email');
+    const passEl  = document.getElementById('input-password');
+    const email   = emailEl.value.trim();
+    const password= passEl.value;
+
+    errEl.textContent = '';
+    [emailEl, passEl].forEach((el) => el.classList.remove('is-error'));
+
+    // Validasi sisi klien
+    if (!email) {
+      errEl.textContent = 'Email wajib diisi.';
+      emailEl.classList.add('is-error');
+      emailEl.focus();
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      errEl.textContent = 'Format email tidak valid.';
+      emailEl.classList.add('is-error');
+      emailEl.focus();
+      return;
+    }
+    if (!password) {
+      errEl.textContent = 'Password wajib diisi.';
+      passEl.classList.add('is-error');
+      passEl.focus();
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Memuat...';
+
+    try {
+      const result = await Api.login(email, password);
+      if (result.success) {
+        Auth.setSession(result.data.token, result.data.user);
+        window.location.href = result.data.user.role === 'admin' ? 'admin.html' : 'products.html';
+      } else {
+        errEl.textContent = result.message || 'Email atau password salah.';
+        [emailEl, passEl].forEach((el) => el.classList.add('is-error'));
+      }
+    } catch {
+      errEl.textContent = 'Gagal menghubungi server. Pastikan backend berjalan di port 3001.';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'MASUK / LOGIN';
+    }
+  });
+
+  // Hapus error saat pengguna mulai mengetik
+  ['input-email', 'input-password'].forEach((id) => {
+    document.getElementById(id).addEventListener('input', () => {
+      document.getElementById(id).classList.remove('is-error');
+      document.getElementById('error-msg-login').textContent = '';
+    });
+  });
+</script>
+</body>
+</html>

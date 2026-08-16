@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bukti Pembayaran — Festival Stand Up Comedy Tour</title>
+  <link rel="stylesheet" href="assets/css/retro-ticket.css">
+  <style>
+    .proof-page  { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .proof-ticket {
+      width: 100%; max-width: 560px;
+      background: var(--c-ticket); border: 3px solid var(--c-border);
+      border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; position: relative;
+    }
+    .proof-ticket::before {
+      content: ''; position: absolute;
+      top: -10px; left: -3px; width: calc(100% + 6px); height: 20px;
+      background: radial-gradient(circle at 50% 0, var(--c-bg) 8px, transparent 8px);
+      background-size: 24px 20px; background-position: 12px 0; z-index: 2;
+    }
+    .proof-ticket::after {
+      content: ''; position: absolute;
+      bottom: -10px; left: -3px; width: calc(100% + 6px); height: 20px;
+      background: radial-gradient(circle at 50% 100%, var(--c-bg) 8px, transparent 8px);
+      background-size: 24px 20px; background-position: 12px 0; z-index: 2;
+    }
+    .proof-header {
+      background: var(--c-navy); text-align: center; padding: 24px 28px 20px;
+      border-bottom: 3px solid var(--c-gold);
+    }
+    .proof-header h2 { font-family: var(--f-display); font-size: 1.7rem; letter-spacing: .1em; color: var(--c-gold); }
+    .proof-header p  { font-size: .78rem; color: rgba(255,255,255,.7); letter-spacing: .08em; margin-top: 4px; }
+
+    .stub-sep {
+      display: flex; align-items: center;
+    }
+    .stub-sep::before, .stub-sep::after {
+      content: ''; width: 18px; height: 18px;
+      background: var(--c-bg); border: 2px solid var(--c-border);
+      border-radius: 50%; flex-shrink: 0;
+    }
+    .stub-sep::before { margin-left: -9px; }
+    .stub-sep::after  { margin-right: -9px; }
+    .stub-dashes { flex: 1; border-top: 2px dashed var(--c-faded); opacity: .55; }
+
+    .proof-body { padding: 24px 28px 32px; display: flex; flex-direction: column; gap: 20px; }
+
+    /* Order rows */
+    .proof-row {
+      display: flex; justify-content: space-between; align-items: baseline;
+      padding: 7px 0; border-bottom: 1px dashed var(--c-border); font-size: .88rem;
+    }
+    .proof-row:last-child { border-bottom: none; }
+    .proof-row .lbl { color: var(--c-faded); }
+    .proof-row .val { font-weight: 700; text-align: right; max-width: 60%; word-break: break-all; }
+
+    /* Payment instruction box */
+    .instr-box {
+      background: #fdf6e3; border: 2px solid var(--c-gold);
+      border-radius: var(--radius); padding: 14px 18px;
+    }
+    .instr-box-title {
+      font-family: var(--f-display); font-size: .8rem; letter-spacing: .09em;
+      color: var(--c-faded); margin-bottom: 8px;
+    }
+    .instr-box-text { font-family: var(--f-body); font-size: .9rem; color: var(--c-navy); line-height: 1.85; }
+    .instr-box-text strong { color: var(--c-brick); font-size: 1rem; }
+
+    /* QRIS in proof */
+    .qris-proof { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .qris-proof img { max-width: 260px; width: 100%; border-radius: var(--radius); border: 2px solid var(--c-border); display: block; }
+
+    /* Upload section */
+    .upload-section {
+      background: var(--c-white); border: 2px dashed var(--c-border);
+      border-radius: var(--radius); padding: 20px; text-align: center;
+    }
+    .upload-section-title { font-family: var(--f-display); font-size: .95rem; letter-spacing: .07em; color: var(--c-navy); margin-bottom: 8px; }
+    .upload-section p { font-size: .82rem; color: var(--c-faded); margin-bottom: 14px; }
+    .upload-drop {
+      border: 2px dashed var(--c-gold); border-radius: var(--radius);
+      padding: 28px 16px; background: #fdf9f0; margin-bottom: 12px;
+      font-family: var(--f-special); font-size: .95rem; color: var(--c-faded);
+    }
+    .upload-input { display: none; }
+
+    /* Status note */
+    .status-note {
+      background: var(--c-navy); color: var(--c-white);
+      border-radius: var(--radius); padding: 12px 16px;
+      font-size: .82rem; font-family: var(--f-body); line-height: 1.6; text-align: center;
+    }
+    .status-note strong { color: var(--c-gold-lt); }
+
+.proof-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+    .proof-actions .btn { flex: 1; min-width: 140px; justify-content: center; }
+
+    /* Tombol "Unduh Struk PDF" tidak menimpa tombol lain */
+    .btn-download-struk { width: 100%; margin: 4px 0 0; order: 10; }
+    @media (min-width: 480px) {
+      .btn-download-struk { width: auto; flex: 1 1 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="proof-page" id="proof-page">
+  <div class="proof-ticket" id="proof-ticket">
+
+    <!-- Header -->
+    <div class="proof-header">
+      <h2>✦ PESANAN DIBUAT!</h2>
+      <p>SELESAIKAN PEMBAYARAN UNTUK KONFIRMASI TIKET</p>
+    </div>
+
+    <!-- Stub divider -->
+    <div class="stub-sep"><div class="stub-dashes"></div></div>
+
+    <!-- Body -->
+    <div class="proof-body">
+
+      <!-- Order details (diisi JS) -->
+      <div id="order-info-container">
+        <div id="order-rows">
+          <!-- Diisi oleh JS -->
+        </div>
+      </div>
+
+      <!-- Payment instruction (diisi JS) -->
+      <div id="payment-instruction-container">
+        <!-- Diisi oleh JS -->
+      </div>
+
+      <!-- Upload bukti pembayaran -->
+      <div class="upload-section" id="upload-section">
+        <div class="upload-section-title">📎 UNGGAH BUKTI PEMBAYARAN</div>
+        <p>Setelah transfer, unggah screenshot/foto bukti pembayaran Anda di sini.</p>
+        <div class="upload-drop" id="upload-drop"
+             onclick="document.getElementById('input-bukti-pembayaran').click()">
+          📁 Klik untuk pilih file atau seret ke sini<br>
+          <small>JPG, PNG, PDF — maks. 5 MB</small>
+        </div>
+        <input type="file" id="input-bukti-pembayaran" class="upload-input"
+               accept="image/*,.pdf" aria-label="Upload bukti pembayaran">
+        <div id="upload-preview" style="margin-top:8px;font-size:.82rem;color:var(--c-ok)"></div>
+        <button id="btn-kirim-bukti" class="btn btn-secondary" style="width:100%;margin-top:10px" disabled>
+          KIRIM BUKTI PEMBAYARAN
+        </button>
+        <p id="upload-note" style="font-size:.77rem;color:var(--c-faded);margin-top:6px">
+          * Unggah screenshot bukti transfer Anda (JPG/PNG/PDF, maks. 5 MB).
+        </p>
+      </div>
+
+      <!-- Status note -->
+      <div class="status-note">
+        Pesanan Anda berstatus <strong>DRAFT</strong>.<br>
+        Admin akan memverifikasi pembayaran dan mengubah status ke <strong>CONFIRMED</strong>
+        dalam <strong>1×24 jam</strong>.
+      </div>
+
+<!-- Actions -->
+      <div class="proof-actions">
+        <!-- Tombol "Kembali ke Dashboard" selalu tersedia setelah selesai -->
+        <a href="my-orders.html" id="btn-back-home" class="btn btn-secondary">↩ KEMBALI KE DASHBOARD</a>
+        <a href="products.html" class="btn btn-outline">🎟 BELI LAGI</a>
+        <button id="btn-delete-drafts" class="btn btn-danger">🗑 HAPUS DRAFT INI</button>
+        <button id="btn-download-pdf" class="btn btn-gold btn-download-struk" disabled style="opacity:.5" title="Menunggu konfirmasi admin">⬇ UNDUH STRUK PDF (Menunggu Konfirmasi)</button>
+        <button id="btn-print" class="btn btn-outline" onclick="window.print()">🖨️ CETAK</button>
+      </div>
+
+    </div><!-- /proof-body -->
+  </div><!-- /proof-ticket -->
+</div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/api.js"></script>
+<script>
+  Auth.requireAuth();
+
+  const PAYMENT_INSTRUCTIONS = {
+    bank: `
+      <div class="instr-box">
+        <p class="instr-box-title">💳 INSTRUKSI TRANSFER BANK</p>
+        <div class="instr-box-text">
+          Nama Penerima &nbsp;: <strong>IZHAR</strong><br>
+          No. Rekening &nbsp;&nbsp;: <strong>507201029098535</strong><br>
+          <small style="color:var(--c-faded)">Konfirmasi transfer ke WhatsApp panitia setelah pembayaran.</small>
+        </div>
+      </div>`,
+    dana: `
+      <div class="instr-box">
+        <p class="instr-box-title">💙 INSTRUKSI TRANSFER DANA</p>
+        <div class="instr-box-text">
+          Nama Penerima &nbsp;: <strong>IZHAR</strong><br>
+          Nomor DANA &nbsp;&nbsp;&nbsp;: <strong>082154108080</strong><br>
+          <small style="color:var(--c-faded)">Sertakan catatan nomor pesanan saat transfer.</small>
+        </div>
+      </div>`,
+    qris: `
+      <div class="instr-box">
+        <p class="instr-box-title">📲 SCAN QRIS</p>
+        <div class="qris-proof">
+          <img src="qris.jpeg" alt="QRIS a.n. IZHAR">
+          <p style="font-size:.8rem;color:var(--c-faded);text-align:center;margin:0">
+            Scan dengan GoPay · OVO · ShopeePay · DANA · dll.<br>
+            <strong>a.n. IZHAR</strong>
+          </p>
+        </div>
+      </div>`,
+  };
+
+  // Instruction text for PDF
+  const INSTR_TEXT = {
+    bank: 'Transfer Bank\nNo. Rekening: 507201029098535\na.n. IZHAR',
+    dana: 'Transfer DANA\nNomor DANA: 082154108080\na.n. IZHAR',
+    qris: 'Scan QRIS\na.n. IZHAR',
+  };
+
+  const params   = new URLSearchParams(window.location.search);
+  const orderIds = (params.get('ids') || '').split(',').filter(Boolean);
+  const method   = params.get('method') || 'bank';
+
+  let loadedOrders = [];
+
+  (async () => {
+    const rowsEl  = document.getElementById('order-rows');
+    const instrEl = document.getElementById('payment-instruction-container');
+
+    instrEl.innerHTML = PAYMENT_INSTRUCTIONS[method] || PAYMENT_INSTRUCTIONS.bank;
+
+    if (!orderIds.length) {
+      rowsEl.innerHTML = '<p style="color:var(--c-faded);font-size:.88rem">Tidak ada data pesanan.</p>';
+      return;
+    }
+
+    let totalAll = 0;
+    let html = '';
+
+    for (const id of orderIds) {
+      try {
+        const res = await Api.getOrder(id);
+        if (!res.success) continue;
+        const o = res.data;
+        loadedOrders.push(o);
+        totalAll += o.total_harga || 0;
+        html += `
+          <div class="proof-row">
+            <span class="lbl">ID Pesanan</span>
+            <span class="val" style="font-size:.78rem;font-family:var(--f-body)">${o.id}</span>
+          </div>
+          <div class="proof-row">
+            <span class="lbl">${o.nama_produk}</span>
+            <span class="val">${o.jumlah}x · ${formatRupiah(o.total_harga)}</span>
+          </div>
+          <div class="proof-row">
+            <span class="lbl">Pembeli</span>
+            <span class="val">${o.nama_pembeli}</span>
+          </div>
+          <div class="proof-row">
+            <span class="lbl">Status</span>
+            <span class="val" style="color:var(--c-gold)">${o.status}</span>
+          </div>
+          <div style="height:8px"></div>
+        `;
+      } catch { /* skip */ }
+    }
+
+    html += `
+      <div class="proof-row" style="border-top:2px solid var(--c-gold);padding-top:10px;margin-top:4px">
+        <span class="lbl" style="font-family:var(--f-display);letter-spacing:.06em;color:var(--c-navy)">TOTAL PEMBAYARAN</span>
+        <span class="val" style="font-family:var(--f-display);font-size:1.2rem;color:var(--c-brick)">${formatRupiah(totalAll)}</span>
+      </div>
+    `;
+    rowsEl.innerHTML = html;
+
+// ── Guard resubmission ──────────────────────────────────────────────────
+    // Jika transaksi sudah berstatus pending (payment_proof terunggah) atau
+    // CONFIRMED/COMPLETED, arahkan otomatis ke dashboard agar tombol "Back"
+    // browser tidak memicu ulang checkout / duplikasi data.
+    const alreadySubmitted  = loadedOrders.some((o) => o.payment_proof);
+    const alreadyFinalized  = loadedOrders.some((o) =>
+      o.status === 'CONFIRMED' || o.status === 'COMPLETED');
+
+    if (alreadySubmitted || alreadyFinalized) {
+      window.location.replace('my-orders.html');
+      return;
+    }
+
+    // Aktifkan tombol unduh hanya jika semua order sudah CONFIRMED/COMPLETED
+    const canDownload = loadedOrders.length > 0 &&
+      loadedOrders.every((o) => o.status === 'CONFIRMED' || o.status === 'COMPLETED');
+    const dlBtn = document.getElementById('btn-download-pdf');
+    if (canDownload) {
+      dlBtn.disabled = false;
+      dlBtn.title = '';
+    } else {
+      dlBtn.disabled = true;
+      dlBtn.title = 'Struk hanya bisa diunduh setelah admin mengkonfirmasi pembayaran';
+      dlBtn.textContent = '⬇ UNDUH STRUK PDF (Menunggu Konfirmasi)';
+      dlBtn.style.opacity = '.5';
+    }
+  })();
+
+  async function downloadProtectedFile(url, filename) {
+    const token = Auth.getToken();
+    const response = await fetch(url, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+    if (!response.ok) throw new Error('File belum tersedia');
+
+    const blob = await response.blob();
+    const anchor = document.createElement('a');
+    anchor.href = URL.createObjectURL(blob);
+    anchor.download = filename;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(anchor.href);
+  }
+
+  // ── File upload (real API) ─────────────────────────────────────────────────
+  document.getElementById('input-bukti-pembayaran').addEventListener('change', (e) => {
+    const file    = e.target.files[0];
+    const preview = document.getElementById('upload-preview');
+    const btn     = document.getElementById('btn-kirim-bukti');
+    if (file) {
+      preview.textContent = `✔ File dipilih: ${file.name}`;
+      btn.disabled = false;
+      document.getElementById('upload-drop').style.borderColor = 'var(--c-ok)';
+    }
+  });
+
+  document.getElementById('btn-kirim-bukti').addEventListener('click', async () => {
+    const fileInput = document.getElementById('input-bukti-pembayaran');
+    const note      = document.getElementById('upload-note');
+    const btn       = document.getElementById('btn-kirim-bukti');
+
+    if (!fileInput.files[0]) return;
+    if (!orderIds.length) { note.textContent = 'Tidak ada ID pesanan.'; return; }
+
+    btn.disabled = true;
+    btn.textContent = 'MENGIRIM...';
+
+    try {
+      const token = Auth.getToken();
+      const failed = [];
+
+      for (const orderId of orderIds) {
+        const formData = new FormData();
+        formData.append('bukti', fileInput.files[0]);
+
+        const resp  = await fetch(`${CONFIG.API_BASE}/orders/${orderId}/payment-proof`, {
+          method: 'POST',
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+          body: formData,
+        });
+        const json = await resp.json();
+        if (!resp.ok || !json.success) {
+          failed.push(`${orderId.substring(0, 8)}: ${json.message || 'Gagal upload'}`);
+        }
+      }
+
+      if (!failed.length) {
+        note.textContent = '✔ Bukti pembayaran berhasil dikirim untuk semua pesanan. Admin akan memverifikasi segera.';
+        note.style.color = 'var(--c-ok)';
+        btn.textContent  = 'TERKIRIM ✔';
+        Toast && Toast.success('Bukti pembayaran terkirim!');
+        setTimeout(() => { window.location.href = 'my-orders.html'; }, 900);
+      } else {
+        note.textContent = '✖ Gagal mengirim sebagian pesanan: ' + failed.join(' | ');
+        note.style.color = 'var(--c-brick)';
+        btn.disabled = false;
+        btn.textContent = 'KIRIM BUKTI PEMBAYARAN';
+      }
+    } catch (err) {
+      note.textContent = '✖ Error jaringan: ' + err.message;
+      note.style.color = 'var(--c-brick)';
+      btn.disabled = false;
+      btn.textContent = 'KIRIM BUKTI PEMBAYARAN';
+    }
+  });
+
+  document.getElementById('btn-delete-drafts').addEventListener('click', async () => {
+    if (!orderIds.length) return;
+    if (!confirm(`Hapus ${orderIds.length > 1 ? `${orderIds.length} draft checkout ini` : 'draft pesanan ini'}? Stok tiket akan dikembalikan.`)) return;
+
+    const res = orderIds.length > 1
+      ? await Api.deleteDraftOrders(orderIds)
+      : await Api.deleteDraftOrder(orderIds[0]);
+
+    if (!res?.success) {
+      Toast && Toast.error(res?.message || 'Gagal menghapus draft pesanan.');
+      return;
+    }
+
+    Toast && Toast.success('Draft pesanan berhasil dihapus.');
+    window.location.replace('my-orders.html');
+  });
+
+  // ── PDF Download ──────────────────────────────────────────────────────────
+  document.getElementById('btn-download-pdf').addEventListener('click', async () => {
+    try {
+      for (const order of loadedOrders) {
+        await downloadProtectedFile(
+          `${CONFIG.API_BASE}/orders/${order.id}/struk`,
+          `struk-${order.id.substring(0, 8).toUpperCase()}.pdf`
+        );
+      }
+    } catch (err) {
+      Toast && Toast.error(err.message || 'Struk belum tersedia.');
+    }
+    y += 4;
+    doc.setFillColor(...cream);
+    doc.setDrawColor(...gold);
+    doc.setLineWidth(0.5);
+    doc.roundedRect(10, y, W - 20, 28, 2, 2, 'FD');
+    doc.setTextColor(...navy);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8);
+    doc.text('INSTRUKSI PEMBAYARAN', 14, y + 7);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    doc.setTextColor(80, 50, 10);
+    const instrLines = doc.splitTextToSize(INSTR_TEXT[method] || INSTR_TEXT.bank, W - 28);
+    doc.text(instrLines, 14, y + 14);
+
+    // Footer
+    y = doc.internal.pageSize.getHeight() - 10;
+    doc.setFillColor(...navy);
+    doc.rect(0, y - 6, W, 16, 'F');
+    doc.setTextColor(...gold);
+    doc.setFontSize(7);
+    doc.text('Festival Stand Up Comedy Tour · Sistem Pemesanan Tiket Konser', W / 2, y, { align: 'center' });
+
+    const filename = `struk-pesanan-${(orderIds[0] || 'tiket').substring(0, 8).toUpperCase()}.pdf`;
+    doc.save(filename);
+  });
+</script>
+</body>
+</html>

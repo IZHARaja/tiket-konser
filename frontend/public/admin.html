@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — Festival Stand Up Comedy Tour</title>
+  <link rel="stylesheet" href="assets/css/retro-ticket.css">
+  <style>
+    /* ── Admin-specific styles ─────────────────────────────────────── */
+    .admin-wrap { max-width: 1200px; margin: 0 auto; padding: 28px 24px 72px; }
+
+    /* Tab nav */
+    .tab-nav { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+    .tab-btn {
+      font-family: var(--f-display); font-size: .95rem; letter-spacing: .08em;
+      padding: 8px 22px; border: 2px solid var(--c-gold);
+      background: transparent; color: var(--c-gold); border-radius: var(--radius);
+      transition: background .15s, color .15s;
+    }
+    .tab-btn.active { background: var(--c-gold); color: var(--c-navy); }
+    .tab-btn:hover:not(.active) { background: rgba(201,145,58,.15); }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Admin card */
+    .a-card {
+      background: var(--c-paper);
+      border: 1.5px solid var(--c-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+    .a-card-title {
+      font-family: var(--f-display); font-size: 1.2rem; letter-spacing: .06em;
+      color: var(--c-navy); border-bottom: 2px solid var(--c-gold);
+      padding-bottom: 8px; margin-bottom: 16px;
+    }
+
+    .event-group-list { display: grid; gap: 16px; }
+    .event-group {
+      background: #fffaf0; border: 2px solid var(--c-border); border-radius: var(--radius);
+      box-shadow: var(--shadow-sm); overflow: hidden;
+    }
+    .event-group-head {
+      background: linear-gradient(135deg, var(--c-navy) 0%, #223a62 100%);
+      color: var(--c-white); padding: 14px 18px;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .event-group-title {
+      font-family: var(--f-display); font-size: 1.35rem; letter-spacing: .06em; color: var(--c-gold-lt); line-height: 1;
+      margin-bottom: 6px;
+    }
+    .event-group-meta {
+      display: flex; flex-wrap: wrap; gap: 10px 18px; font-size: .77rem; color: rgba(255,255,255,.78);
+    }
+    .event-group-chiprow { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .event-group-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; margin-top: 10px; }
+    .toolbar-row { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+    .toolbar-row .form-control { min-width: 180px; }
+    .toolbar-cluster { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .toolbar-label { font-size:.75rem; color:var(--c-faded); font-family:var(--f-display); letter-spacing:.05em; }
+    .pagination-row { display:flex; gap:10px; flex-wrap:wrap; justify-content:space-between; align-items:center; margin-top:14px; }
+    .pagination-meta { font-size:.78rem; color:var(--c-faded); }
+    .pagination-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .admin-scroll-panel { overflow:auto; max-height:68vh; }
+    .selection-badge {
+      display:inline-flex; align-items:center; justify-content:center;
+      min-width:28px; padding:4px 10px; border-radius:999px;
+      background:var(--c-brick); color:var(--c-white); font-size:.72rem;
+      font-family:var(--f-display); letter-spacing:.05em;
+    }
+    .archive-folder-list { display:grid; gap:16px; }
+    .archive-folder {
+      background:#fffaf0; border:2px dashed var(--c-border); border-radius:var(--radius); overflow:hidden;
+      box-shadow:var(--shadow-sm);
+    }
+    .archive-folder-head {
+      background:linear-gradient(135deg,#4a3720 0%, #6f5330 100%);
+      color:var(--c-white); padding:14px 18px; display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap;
+    }
+    .archive-folder-title { font-family:var(--f-display); font-size:1.25rem; color:#f4d7a1; letter-spacing:.05em; }
+    .archive-folder-meta { font-size:.76rem; color:rgba(255,255,255,.78); display:flex; gap:10px 16px; flex-wrap:wrap; }
+    .archive-folder-body { padding:0; }
+    .event-chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+      border-radius: 999px; border: 1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.08); color: var(--c-white); font-size: .72rem;
+      font-family: var(--f-display); letter-spacing: .06em;
+    }
+    .event-group-body { padding: 0; }
+    .category-table-wrap { overflow-x: auto; }
+    .category-table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+    .category-table th {
+      background: rgba(26,40,69,.08); color: var(--c-navy); padding: 9px 12px; text-align: left;
+      font-family: var(--f-display); letter-spacing: .06em; font-size: .8rem; border-bottom: 1px solid #d4c8a0;
+    }
+    .category-table td { padding: 10px 12px; border-bottom: 1px dashed #d4c8a0; vertical-align: middle; }
+    .category-table tr:last-child td { border-bottom: none; }
+    .category-name { font-weight: 700; color: var(--c-navy); }
+    .category-desc { display: block; margin-top: 4px; color: var(--c-faded); font-size: .76rem; line-height: 1.5; }
+    .event-empty {
+      text-align: center; padding: 28px 18px; color: var(--c-faded); font-family: var(--f-special);
+      border: 1px dashed var(--c-border); border-radius: var(--radius); background: rgba(255,255,255,.45);
+    }
+    .metric-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px; }
+    .metric-card {
+      background:#fffaf0; border:1.5px solid var(--c-border); border-radius:var(--radius); padding:14px 16px;
+      box-shadow:var(--shadow-sm);
+    }
+    .metric-card .metric-label { font-size:.75rem; color:var(--c-faded); font-family:var(--f-display); letter-spacing:.06em; }
+    .metric-card .metric-value { font-size:1.5rem; color:var(--c-navy); font-family:var(--f-display); margin-top:6px; }
+    .metric-card .metric-sub { font-size:.78rem; color:var(--c-faded); margin-top:4px; }
+    .mini-table-wrap { overflow:auto; max-height:320px; border:1px solid #d4c8a0; border-radius:var(--radius); }
+    .mini-table { width:100%; border-collapse:collapse; font-size:.8rem; }
+    .mini-table th { position:sticky; top:0; background:#1A2845; color:#E8B85D; padding:8px 10px; text-align:left; font-family:var(--f-display); letter-spacing:.05em; }
+    .mini-table td { padding:8px 10px; border-bottom:1px solid #e5d8b8; }
+    .scan-summary-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:12px; }
+    .scan-event-card { background:#fffaf0; border:1.5px solid var(--c-border); border-radius:var(--radius); padding:14px 16px; box-shadow:var(--shadow-sm); }
+    .scan-event-card h3 { margin:0 0 8px; color:var(--c-navy); font-size:1rem; font-family:var(--f-display); letter-spacing:.05em; }
+    .scan-event-card p { margin:4px 0; font-size:.8rem; color:var(--c-brown); }
+    .scan-event-card .event-group-actions { justify-content:flex-start; margin-top:10px; }
+    .scan-detail-table td code { font-size:.73rem; color:var(--c-faded); }
+
+    /* Stats */
+    .stats-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .stat-box {
+      flex: 1; min-width: 110px; background: var(--c-navy); border-radius: var(--radius);
+      padding: 12px 16px; text-align: center;
+    }
+    .stat-num { font-family: var(--f-display); font-size: 2rem; color: var(--c-gold); }
+    .stat-lbl { font-family: var(--f-body); font-size: .7rem; color: rgba(255,255,255,.7); letter-spacing: .1em; }
+
+    /* Table */
+    .a-table { width: 100%; border-collapse: collapse; font-size: .83rem; }
+    .a-table th {
+      background: var(--c-navy); color: var(--c-gold);
+      padding: 8px 10px; text-align: left;
+      font-family: var(--f-display); letter-spacing: .07em; font-size: .85rem;
+    }
+    .a-table td { padding: 7px 10px; border-bottom: 1px solid #d4c8a0; vertical-align: middle; }
+    .a-table tr:nth-child(even) td { background: rgba(0,0,0,.025); }
+    .a-table tr:hover td { background: rgba(184,58,26,.05); }
+
+    /* Status badges */
+    .s-badge {
+      display: inline-block; padding: 2px 8px; border-radius: 3px;
+      font-family: var(--f-display); font-size: .78rem; letter-spacing: .06em;
+    }
+    .s-DRAFT     { background: #e0d8c0; color: #555; }
+    .s-PUBLISHED { background: #1A2845; color: #E8B85D; }
+    .s-UPCOMING  { background: #fff1cf; color: #7a5000; border: 1px solid #d2a14a; }
+    .s-ON_SALE   { background: #1a5c2a; color: #d4edda; }
+    .s-ENDED     { background: #8B2B12; color: #fff4e9; }
+    .s-CONFIRMED { background: var(--c-navy); color: var(--c-gold-lt); }
+    .s-COMPLETED { background: #1a5c2a; color: #d4edda; }
+    .s-CANCELLED { background: var(--c-err); color: #fff; }
+
+    /* Action buttons */
+    .ab {
+      display: inline-block; padding: 3px 10px; font-size: .77rem;
+      font-family: var(--f-display); letter-spacing: .05em; border-radius: 3px;
+      cursor: pointer; border: none; margin: 1px; transition: opacity .15s;
+    }
+    .ab:hover { opacity: .85; }
+    .ab-confirm  { background: var(--c-navy); color: var(--c-gold-lt); }
+    .ab-complete { background: #1a5c2a; color: #d4edda; }
+    .ab-cancel   { background: var(--c-err); color: #fff; }
+    .ab-edit     { background: var(--c-gold); color: var(--c-navy); }
+    .ab-delete   { background: var(--c-brick); color: #fff; }
+    .ab-proof    { background: #2d5a2e; color: #d4edda; }
+
+    /* Form grid */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+    .fg label {
+      display: block; font-family: var(--f-display); font-size: .8rem;
+      letter-spacing: .06em; color: var(--c-navy); margin-bottom: 4px;
+    }
+    .fg input, .fg select {
+      width: 100%; padding: 7px 10px;
+      border: 1.5px solid var(--c-border); border-radius: var(--radius);
+      background: var(--c-white); font-family: var(--f-body); font-size: .85rem;
+      color: var(--c-brown); box-sizing: border-box;
+    }
+    .fg input:focus, .fg select:focus { outline: none; border-color: var(--c-brick); }
+
+    /* Alerts */
+    .a-alert { padding: 8px 14px; border-radius: 3px; font-size: .83rem; font-family: var(--f-body); margin-bottom: 12px; }
+    .a-ok  { background: #d4edda; color: #155724; border-left: 4px solid #28a745; }
+    .a-err { background: #f8d7da; color: #721c24; border-left: 4px solid #dc3545; }
+
+    /* Placeholder */
+    .tbl-empty { text-align: center; padding: 24px; color: var(--c-faded); font-family: var(--f-special); }
+
+    /* Form actions row */
+    .form-row { margin-top: 14px; display: flex; gap: 10px; align-items: center; }
+    .btn-batal-link { background: none; border: none; color: #888; font-size: .83rem; text-decoration: underline; cursor: pointer; }
+  </style>
+</head>
+<body class="page-wrap">
+
+<!-- ── Navbar ───────────────────────────────────────────────── -->
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="admin.html" class="site-logo">
+      ADMIN PANEL
+      <span>FESTIVAL STAND UP COMEDY TOUR</span>
+    </a>
+    <nav class="nav-links">
+      <span id="nav-user-info"></span>
+      <a href="products.html" class="nav-link">LIHAT TOKO</a>
+      <button class="btn btn-danger btn-sm" onclick="Auth.logout()">KELUAR</button>
+    </nav>
+  </div>
+</header>
+
+<!-- ── Konten ────────────────────────────────────────────────── -->
+<div class="admin-wrap">
+
+  <!-- Tab navigation -->
+  <div class="tab-nav">
+    <button class="tab-btn active" data-tab="produk">📦 MANAJEMEN PRODUK</button>
+    <button class="tab-btn" data-tab="pesanan">📋 MANAJEMEN PESANAN</button>
+    <button class="tab-btn" data-tab="arsip">🗄 DRIVE ARSIP RIWAYAT</button>
+    <button class="tab-btn" data-tab="scanner">📡 CHECK-IN & OMZET</button>
+  </div>
+
+  <!-- ══════════ TAB PRODUK ══════════ -->
+  <div id="tab-produk" class="tab-pane active">
+
+    <!-- Form tambah/edit -->
+    <div class="a-card">
+      <h2 class="a-card-title" id="form-produk-title">➕ TAMBAH TIKET BARU</h2>
+      <div id="alert-produk-form"></div>
+      <form id="form-produk" autocomplete="off">
+        <input type="hidden" id="edit-product-id">
+        <input type="hidden" id="selected-event-id">
+        <div class="form-grid">
+          <div class="fg" style="grid-column:1/-1">
+            <label for="p-existing-event">Gunakan Event Yang Sudah Ada</label>
+            <select id="p-existing-event" class="form-control">
+              <option value="">Event baru / isi manual</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label for="p-event-name">Nama Event *</label>
+            <input id="p-event-name" type="text" placeholder="Festival Stand Up Comedy Tour 2026" required>
+          </div>
+          <div class="fg">
+            <label for="p-nama">Nama Produk / Paket Tiket *</label>
+            <input id="p-nama" type="text" placeholder="Tiket VIP / Reguler / Early Bird" required>
+          </div>
+          <div class="fg">
+            <label for="p-kategori">Kategori / Kelas</label>
+            <input id="p-kategori" type="text" placeholder="VVIP / VIP / Reguler">
+          </div>
+          <div class="fg">
+            <label for="p-status">Status Peluncuran *</label>
+            <select id="p-status" class="form-control" required>
+              <option value="DRAFT">DRAFT</option>
+              <option value="PUBLISHED">PUBLISHED</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label for="p-harga">Harga (Rp) *</label>
+            <input id="p-harga" type="number" min="1" placeholder="500000" required>
+          </div>
+          <div class="fg">
+            <label for="p-stok">Stok / Kuota *</label>
+            <input id="p-stok" type="number" min="0" step="1" placeholder="100" required>
+          </div>
+          <div class="fg">
+            <label for="p-tanggal">Tanggal Event *</label>
+            <input id="p-tanggal" type="date" required>
+          </div>
+          <div class="fg">
+            <label for="p-waktu">Jam Event *</label>
+            <input id="p-waktu" type="time" required>
+          </div>
+          <div class="fg">
+            <label for="p-zona-waktu">Zona Waktu *</label>
+            <select id="p-zona-waktu" required>
+              <option value="WIB">WIB</option>
+              <option value="WITA">WITA</option>
+              <option value="WIT">WIT</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label for="p-sales-start">Mulai Jual Tiket *</label>
+            <input id="p-sales-start" type="datetime-local" required>
+          </div>
+          <div class="fg">
+            <label for="p-sales-end">Penjualan Berakhir *</label>
+            <input id="p-sales-end" type="datetime-local" required>
+          </div>
+          <div class="fg">
+            <label for="p-venue">Lokasi / Venue *</label>
+            <input id="p-venue" type="text" placeholder="Jakarta International Stadium" required>
+          </div>
+          <div class="fg">
+            <label for="p-gate-info">Jam Buka Gate / Deadline Check-in</label>
+            <input id="p-gate-info" type="text" placeholder="Contoh: Gate buka 17:30 / Check-in maksimal 18:15">
+          </div>
+          <div class="fg" style="grid-column:1/-1">
+            <label for="p-deskripsi">Deskripsi / Syarat & Ketentuan</label>
+            <input id="p-deskripsi" type="text" placeholder="Keterangan singkat tiket">
+          </div>
+        </div>
+        <div class="form-row">
+          <button type="submit" id="btn-simpan" class="btn btn-primary">SIMPAN</button>
+          <button type="button" id="btn-batal-edit" class="btn-batal-link" style="display:none">Batal edit</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Tabel produk -->
+    <div class="a-card">
+      <h2 class="a-card-title">💰 RINGKASAN OMZET TIKET</h2>
+      <div class="toolbar-row" style="justify-content:space-between">
+        <div class="toolbar-cluster">
+          <span class="toolbar-label">Tanggal Penjualan</span>
+          <input id="filter-sales-date-from" class="form-control" type="date">
+          <input id="filter-sales-date-to" class="form-control" type="date">
+        </div>
+        <button id="btn-export-sales-analytics" class="btn btn-outline btn-sm" type="button">Export CSV Omzet</button>
+      </div>
+      <div id="product-analytics-summary" class="metric-grid">
+        <div class="metric-card"><div class="metric-label">Memuat omzet…</div><div class="metric-value">—</div></div>
+      </div>
+      <div style="margin-top:14px" class="mini-table-wrap">
+        <table class="mini-table">
+          <thead>
+            <tr>
+              <th>Kategori</th>
+              <th>Tiket Terjual</th>
+              <th>Jumlah Order</th>
+              <th>Omzet</th>
+            </tr>
+          </thead>
+          <tbody id="product-analytics-category-body">
+            <tr><td colspan="4" class="tbl-empty">Memuat analytics penjualan…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="a-card">
+      <h2 class="a-card-title">🎟️ EVENT & KATEGORI TIKET</h2>
+      <div id="alert-produk-tbl"></div>
+      <div id="event-groups-container" class="event-group-list">
+        <div class="event-empty">Memuat data event…</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ TAB PESANAN ══════════ -->
+  <div id="tab-pesanan" class="tab-pane">
+
+    <!-- Stats -->
+    <div class="a-card">
+      <h2 class="a-card-title">📊 RINGKASAN PESANAN</h2>
+      <div class="stats-row">
+        <div class="stat-box"><div class="stat-num" id="stat-draft">—</div><div class="stat-lbl">DRAFT</div></div>
+        <div class="stat-box"><div class="stat-num" id="stat-confirmed">—</div><div class="stat-lbl">CONFIRMED</div></div>
+        <div class="stat-box"><div class="stat-num" id="stat-completed">—</div><div class="stat-lbl">COMPLETED</div></div>
+        <div class="stat-box"><div class="stat-num" id="stat-cancelled">—</div><div class="stat-lbl">CANCELLED</div></div>
+      </div>
+    </div>
+
+    <!-- Tabel pesanan -->
+    <div class="a-card">
+      <h2 class="a-card-title">📋 SEMUA PESANAN</h2>
+      <div id="alert-pesanan"></div>
+      <div class="toolbar-row">
+        <input id="filter-order-event" class="form-control" type="text" placeholder="Cari nama event">
+        <input id="filter-order-buyer" class="form-control" type="text" placeholder="Cari nama/email pembeli">
+        <div class="toolbar-cluster">
+          <span class="toolbar-label">Tanggal Event</span>
+          <input id="filter-order-event-date-from" class="form-control" type="date">
+          <input id="filter-order-event-date-to" class="form-control" type="date">
+        </div>
+        <div class="toolbar-cluster">
+          <span class="toolbar-label">Tanggal Pembelian</span>
+          <input id="filter-order-purchase-date-from" class="form-control" type="date">
+          <input id="filter-order-purchase-date-to" class="form-control" type="date">
+        </div>
+        <select id="filter-order-payment-status" class="form-control">
+          <option value="">Semua status bayar</option>
+          <option value="WAITING_FOR_PROOF">Menunggu Bukti</option>
+          <option value="UNDER_REVIEW">Sedang Diverifikasi</option>
+          <option value="APPROVED">Disetujui</option>
+          <option value="REJECTED">Ditolak</option>
+        </select>
+        <select id="filter-order-sort" class="form-control">
+          <option value="newest">Terbaru</option>
+          <option value="oldest">Terlama</option>
+        </select>
+      </div>
+      <div class="admin-scroll-panel">
+        <table class="a-table">
+          <thead>
+            <tr>
+              <th>ID Pesanan</th>
+              <th>Pembeli</th>
+              <th>Produk</th>
+              <th style="text-align:center">Qty</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Aksi (State Machine)</th>
+              <th>Bukti Bayar</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-pesanan">
+            <tr><td colspan="8" class="tbl-empty">Klik tab Pesanan untuk memuat data…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination-row">
+        <div id="order-pagination-meta" class="pagination-meta">Memuat pagination…</div>
+        <div class="pagination-actions">
+          <label class="toolbar-label" for="order-page-size">Baris</label>
+          <select id="order-page-size" class="form-control">
+            <option value="10">10</option>
+            <option value="25">25</option>
+            <option value="50">50</option>
+            <option value="all">Semua</option>
+          </select>
+          <button id="btn-order-prev" class="btn btn-outline btn-sm" type="button">Sebelumnya</button>
+          <button id="btn-order-next" class="btn btn-outline btn-sm" type="button">Berikutnya</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-arsip" class="tab-pane">
+    <div class="a-card">
+      <h2 class="a-card-title">🗄 DRIVE ARSIP RIWAYAT</h2>
+      <div id="alert-arsip"></div>
+      <div class="toolbar-row">
+        <input id="filter-archive-event" class="form-control" type="text" placeholder="Cari nama event arsip">
+        <input id="filter-archive-buyer" class="form-control" type="text" placeholder="Cari nama/email pembeli">
+        <div class="toolbar-cluster">
+          <span class="toolbar-label">Tanggal Event</span>
+          <input id="filter-archive-event-date-from" class="form-control" type="date">
+          <input id="filter-archive-event-date-to" class="form-control" type="date">
+        </div>
+        <div class="toolbar-cluster">
+          <span class="toolbar-label">Tanggal Pembelian</span>
+          <input id="filter-archive-purchase-date-from" class="form-control" type="date">
+          <input id="filter-archive-purchase-date-to" class="form-control" type="date">
+        </div>
+        <select id="filter-archive-payment-status" class="form-control">
+          <option value="">Semua status bayar</option>
+          <option value="WAITING_FOR_PROOF">Menunggu Bukti</option>
+          <option value="UNDER_REVIEW">Sedang Diverifikasi</option>
+          <option value="APPROVED">Disetujui</option>
+          <option value="REJECTED">Ditolak</option>
+        </select>
+        <select id="filter-archive-sort" class="form-control">
+          <option value="newest">Terbaru</option>
+          <option value="oldest">Terlama</option>
+        </select>
+        <span id="archive-selection-count" class="selection-badge">0 dipilih</span>
+        <button id="btn-select-all-archives" class="btn btn-outline btn-sm" type="button">Pilih Semua</button>
+        <button id="btn-clear-selected-archives" class="btn btn-outline btn-sm" type="button">Hapus Pilihan</button>
+        <button id="btn-restore-selected-archives" class="btn btn-gold btn-sm" type="button">Pulihkan Terpilih</button>
+        <button id="btn-delete-selected-archives" class="btn btn-danger btn-sm" type="button">Hapus Drive Terpilih</button>
+      </div>
+      <div id="archive-folders-container" class="archive-folder-list">
+        <div class="event-empty">Klik tab Arsip untuk memuat data…</div>
+      </div>
+      <div class="pagination-row">
+        <div id="archive-pagination-meta" class="pagination-meta">Memuat pagination…</div>
+        <div class="pagination-actions">
+          <label class="toolbar-label" for="archive-page-size">Folder</label>
+          <select id="archive-page-size" class="form-control">
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="all">Semua</option>
+          </select>
+          <button id="btn-archive-prev" class="btn btn-outline btn-sm" type="button">Sebelumnya</button>
+          <button id="btn-archive-next" class="btn btn-outline btn-sm" type="button">Berikutnya</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-scanner" class="tab-pane">
+    <div class="a-card">
+      <h2 class="a-card-title">📡 RINGKASAN CHECK-IN EVENT</h2>
+      <div id="alert-scanner-admin"></div>
+      <div id="scanner-overview-metrics" class="metric-grid">
+        <div class="metric-card"><div class="metric-label">Memuat data scan…</div><div class="metric-value">—</div></div>
+      </div>
+    </div>
+
+    <div class="a-card">
+      <h2 class="a-card-title">🧾 FILTER & HISTORY CHECK-IN</h2>
+      <div class="toolbar-row">
+        <select id="filter-scan-event" class="form-control">
+          <option value="">Semua event</option>
+        </select>
+        <div class="toolbar-cluster">
+          <span class="toolbar-label">Tanggal Scan</span>
+          <input id="filter-scan-date-from" class="form-control" type="date">
+          <input id="filter-scan-date-to" class="form-control" type="date">
+        </div>
+        <select id="filter-scan-limit" class="form-control">
+          <option value="10">10 terbaru</option>
+          <option value="25" selected>25 terbaru</option>
+          <option value="50">50 terbaru</option>
+          <option value="100">100 terbaru</option>
+        </select>
+        <button id="btn-refresh-scan-dashboard" class="btn btn-outline btn-sm" type="button">Refresh</button>
+        <button id="btn-export-scan-history" class="btn btn-outline btn-sm" type="button">Export CSV Check-In</button>
+      </div>
+
+      <div class="metric-grid" style="margin-bottom:14px">
+        <div class="metric-card">
+          <div class="metric-label">Riwayat Pembeli Masuk</div>
+          <div class="metric-sub">Data ini berfungsi seperti arsip check-in permanen yang menampilkan user pembeli, tiket, kategori, harga, dan waktu scan.</div>
+        </div>
+      </div>
+
+      <div id="scanner-event-summary" class="scan-summary-grid">
+        <div class="event-empty">Memuat ringkasan scan event…</div>
+      </div>
+
+      <div style="margin-top:14px" class="mini-table-wrap">
+        <table class="mini-table">
+          <thead>
+            <tr>
+              <th>Kategori</th>
+              <th>Ticket Scan</th>
+              <th>Tiket Unik</th>
+              <th>Omzet Scan</th>
+            </tr>
+          </thead>
+          <tbody id="scanner-category-body">
+            <tr><td colspan="4" class="tbl-empty">Memuat kategori hasil scan…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="margin-top:14px" class="admin-scroll-panel">
+        <table class="a-table scan-detail-table">
+          <thead>
+            <tr>
+              <th>Event</th>
+              <th>Pembeli</th>
+              <th>Tiket</th>
+              <th>Kategori</th>
+              <th>Harga</th>
+              <th>ID Pesanan</th>
+              <th>Scan Pertama</th>
+              <th>Petugas</th>
+            </tr>
+          </thead>
+          <tbody id="scanner-history-body">
+            <tr><td colspan="8" class="tbl-empty">Memuat history check-in…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="margin-top:18px" class="a-card">
+        <h2 class="a-card-title">🗃 ARSIP RIWAYAT CHECK-IN EVENT</h2>
+        <div id="scanner-archive-summary" class="scan-summary-grid">
+          <div class="event-empty">Memuat arsip check-in event…</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /admin-wrap -->
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/admin.js"></script>
+</body>
+</html>

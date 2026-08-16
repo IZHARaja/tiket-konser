@@ -1,0 +1,23 @@
+[
+  {
+    "id": "valid-user-regular",
+    "email": "user@festival.com",
+    "password": "password123",
+    "nama": "Budi Santoso",
+    "role": "user"
+  },
+  {
+    "id": "valid-user-admin",
+    "email": "105841109023@student.unismuh.ac.id",
+    "password": "admin123",
+    "nama": "Admin Festival",
+    "role": "admin"
+  },
+  {
+    "id": "valid-user-siti",
+    "email": "siti@email.com",
+    "password": "siti1234",
+    "nama": "Siti Rahayu",
+    "role": "user"
+  }
+]

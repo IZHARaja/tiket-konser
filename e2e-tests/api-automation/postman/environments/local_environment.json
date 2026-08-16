@@ -1,0 +1,37 @@
+{
+  "id":     "fsct-local-env",
+  "name":   "Tiket Konser — Local Development",
+  "_postman_variable_scope": "environment",
+  "values": [
+    {
+      "key":     "base_url",
+      "value":   "http://localhost:3001",
+      "type":    "default",
+      "enabled": true
+    },
+    {
+      "key":     "token",
+      "value":   "",
+      "type":    "secret",
+      "enabled": true
+    },
+    {
+      "key":     "product_id",
+      "value":   "prod-003",
+      "type":    "default",
+      "enabled": true
+    },
+    {
+      "key":     "order_id",
+      "value":   "",
+      "type":    "default",
+      "enabled": true
+    },
+    {
+      "key":     "new_product_id",
+      "value":   "",
+      "type":    "default",
+      "enabled": true
+    }
+  ]
+}
